@@ -29,6 +29,8 @@ class HomePage extends StatelessWidget {
         titleSpacing: 16,
         toolbarHeight: 56,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
         actions: [
@@ -177,6 +179,87 @@ class HomePage extends StatelessWidget {
               onTap: () {},
             ),
           ],
+        ),
+      ),
+
+      bottomNavigationBar: Material(
+        color: colorScheme.secondaryContainer,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 80,
+            child: Row(
+              children: [
+                _BottomNavItem(
+                  icon: Icons.home_outlined,
+                  label: 'Discover',
+                  onTap: () {},
+                ),
+                _BottomNavItem(
+                  icon: Icons.search,
+                  label: 'Compare',
+                  onTap: () {},
+                ),
+                _BottomNavItem(
+                  icon: Icons.menu_book,
+                  label: 'Recipes',
+                  onTap: () {},
+                ),
+                _BottomNavItem(
+                  icon: Icons.inventory_2_outlined,
+                  label: 'Pantry',
+                  onTap: () {},
+                ),
+                _BottomNavItem(
+                  icon: Icons.login,
+                  label: 'Login',
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatelessWidget {
+  const _BottomNavItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 24, color: colorScheme.onSurfaceVariant),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontSize: 12,
+                  height: 16 / 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
