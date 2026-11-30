@@ -4,7 +4,7 @@
 HEF Mobile (Healthy Eco Foody) adalah mobile app yang membantu pengguna menerapkan gaya hidup Sustainable Food & Diet dengan menganalisis kandungan nutrisi dari produk makanan serta resep harian. Dengan mengintegrasikan data melalui platform website kami (via Django Rest Framework API), yang menggunakan Open Food Facts API dan Spoonacular API, app ini menyediakan fitur pemindaian barcode untuk mengecek Eco/Nutri-Score, perbandingan produk secara berdampingan, analisis keberlanjutan resep, serta manajemen inventaris bahan makanan rumah tangga lengkap dengan pengingat tanggal kadaluarsa untuk mencegah food waste. 
 
 ## 📌 Important Links
-### - [Link Figma]
+### - [Link Figma](https://www.figma.com/design/5cLDNeCMSgbMMEc6GVnsEz/HEF-Website?node-id=2713-433&p=f&t=ccQk9Ig9LQViyupo-0)
 ### - [Link APK]
 
 ## 📋 Daftar Anggota Kelompok dan Pembagian Modul
