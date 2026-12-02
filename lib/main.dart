@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hef_mobile/pages/home_page.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -69,6 +70,20 @@ final lightTheme = ThemeData(
         outline: const Color(0xFFD9E2D6),
       ),
   scaffoldBackgroundColor: const Color(0xFFF7F7F0),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFFF7F7F0),
+    foregroundColor: Color(0xFF21352A),
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(
+      fontFamily: 'SpaceGrotesk',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      height: 28 / 20,
+      color: Color(0xFF21352A),
+    ),
+  ),
   extensions: const [
     HefAccentColors(
       yellow: Color(0xFFFFD681),
@@ -97,6 +112,20 @@ final darkTheme = ThemeData(
         outline: const Color(0xFF1B3226),
       ),
   scaffoldBackgroundColor: const Color(0xFF0F1A14),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFF0F1A14),
+    foregroundColor: Color(0xFFEAF0EB),
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(
+      fontFamily: 'SpaceGrotesk',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      height: 28 / 20,
+      color: Color(0xFFEAF0EB),
+    ),
+  ),
   extensions: const [
     HefAccentColors(
       yellow: Color(0xFF3A2F19),
@@ -107,43 +136,3 @@ final darkTheme = ThemeData(
   ],
 );
 
-class HefAccentColors extends ThemeExtension<HefAccentColors> {
-  const HefAccentColors({
-    required this.yellow,
-    required this.blue,
-    required this.green,
-    required this.pink,
-  });
-
-  final Color yellow;
-  final Color blue;
-  final Color green;
-  final Color pink;
-
-  @override
-  HefAccentColors copyWith({
-    Color? yellow,
-    Color? blue,
-    Color? green,
-    Color? pink,
-  }) {
-    return HefAccentColors(
-      yellow: yellow ?? this.yellow,
-      blue: blue ?? this.blue,
-      green: green ?? this.green,
-      pink: pink ?? this.pink,
-    );
-  }
-
-  @override
-  HefAccentColors lerp(ThemeExtension<HefAccentColors>? other, double t) {
-    if (other is! HefAccentColors) return this;
-
-    return HefAccentColors(
-      yellow: Color.lerp(yellow, other.yellow, t)!,
-      blue: Color.lerp(blue, other.blue, t)!,
-      green: Color.lerp(green, other.green, t)!,
-      pink: Color.lerp(pink, other.pink, t)!,
-    );
-  }
-}

@@ -1,4 +1,4 @@
-import 'package:hef_mobile/main.dart';
+import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:hef_mobile/pages/profile_page.dart';
 import 'package:hef_mobile/services/auth_guard.dart';
 import 'package:hef_mobile/services/auth_state.dart';

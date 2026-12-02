@@ -59,6 +59,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Login'),
+        titleSpacing: 8,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         foregroundColor: colors.onSurface,
         elevation: 0,

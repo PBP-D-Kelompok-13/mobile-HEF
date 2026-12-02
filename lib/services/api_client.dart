@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:hef_mobile/config.dart';
+import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
 
 
@@ -51,12 +52,25 @@ class ApiClient {
           'Authorization' : 'Token $token',
           'Accept': 'application/json',
         },
-        body: jsonEncode({
-          
-        })
       );
 
       _ensureSuccess(response);
+    }
+
+    Future<User> getUserProfile({required String token}) async {
+      final response = await _client.get(
+        _uri('/api/v1/user/'),
+        headers: {
+          'Authorization' : 'Token $token',
+          'Accept' : 'application/json',
+        }
+      );
+
+      _ensureSuccess(response);
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      return User.fromJson(decoded);
     }
 
     void _ensureSuccess(http.Response response) {

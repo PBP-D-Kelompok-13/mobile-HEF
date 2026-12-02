@@ -1,10 +1,347 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math';
 
-class ProfilePage extends StatelessWidget{
+import 'package:hef_mobile/models/user.dart';
+import 'package:hef_mobile/services/api_client.dart';
+import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/theme/hef_accent_colors.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
   @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  static const _avatarAssets = [
+    'assets/images/avatar-1.png',
+    'assets/images/avatar-2.png',
+    'assets/images/avatar-3.png',
+  ];
+
+  late Future<User> _userFuture;
+  late final String _avatarAsset;
+
+  @override
+  void initState() {
+    super.initState();
+    _avatarAsset = _avatarAssets[Random().nextInt(_avatarAssets.length)];
+    _userFuture = _fetchUser();
+  }
+
+  Future<User> _fetchUser() {
+    final token = context.read<AuthState>().token!;
+    return context.read<ApiClient>().getUserProfile(token: token);
+  }
+
+  Future<void> _reload() async {
+    final future = _fetchUser();
+    setState(() => _userFuture = future);
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder displays the request error; RefreshIndicator can finish.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Your Profile')),
+      body: FutureBuilder<User>(
+        future: _userFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return _refreshable(
+              child: const Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return _refreshable(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Failed to load user data: ${snapshot.error}',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _reload,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final user = snapshot.data;
+          if (user == null) {
+            return _refreshable(
+              child: const Center(child: Text('No user data available')),
+            );
+          }
+
+          return _refreshable(child: _profileContent(user));
+        },
+      ),
+    );
+  }
+
+  Widget _refreshable({required Widget child}) {
+    return LayoutBuilder(
+      builder: (context, constraints) => RefreshIndicator(
+        onRefresh: _reload,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: max(0, constraints.maxHeight - 40),
+              ),
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _profileContent(User user) {
+    final colors = Theme.of(context).colorScheme;
+    final accents = Theme.of(context).extension<HefAccentColors>()!;
+    final date = user.dateOfBirth;
+    final dateText =
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.day.toString().padLeft(2, '0')}/'
+        '${date.year}';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ProfileHeader(
+          username: user.username,
+          avatarAsset: _avatarAsset,
+          onEditPressed: () {},
+        ),
+        const SizedBox(height: 16),
+        _AccountDetailCard(label: 'Email', value: user.email),
+        const SizedBox(height: 8),
+        const _AccountDetailCard(label: 'Password', value: '••••••••••••'),
+        const SizedBox(height: 8),
+        _AccountDetailCard(label: 'Date Of Birth', value: dateText),
+        const SizedBox(height: 16),
+        _PlaceholderSection(
+          title: 'Product Search History',
+          backgroundColor: accents.green,
+          contentHeight: 168,
+        ),
+        const SizedBox(height: 16),
+        _PlaceholderSection(
+          title: 'Your Pantry',
+          backgroundColor: accents.yellow,
+          contentHeight: 224,
+        ),
+        const SizedBox(height: 16),
+        _PlaceholderSection(
+          title: 'Saved Recipes',
+          backgroundColor: accents.pink,
+          contentHeight: 224,
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () async {
+            await context.read<AuthState>().logout();
+            if (!context.mounted) return;
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil('/', (route) => false);
+          },
+          icon: const Icon(Icons.logout, size: 16),
+          label: const Text('Logout'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.primary,
+            minimumSize: const Size.fromHeight(48),
+            side: BorderSide(color: colors.primary),
+            shape: const StadiumBorder(),
+            textStyle: const TextStyle(
+              fontFamily: 'SourceSans3',
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.username,
+    required this.avatarAsset,
+    required this.onEditPressed,
+  });
+
+  final String username;
+  final String avatarAsset;
+  final VoidCallback onEditPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ClipOval(
+          child: Image.asset(
+            avatarAsset,
+            width: 157,
+            height: 157,
+            fit: BoxFit.cover,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                username,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  height: 32 / 24,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                onPressed: onEditPressed,
+                tooltip: 'Edit profile',
+                padding: EdgeInsets.zero,
+                icon: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AccountDetailCard extends StatelessWidget {
+  const _AccountDetailCard({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outline),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              height: 20 / 14,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: colors.onSurface,
+              fontSize: 16,
+              height: 24 / 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlaceholderSection extends StatelessWidget {
+  const _PlaceholderSection({
+    required this.title,
+    required this.backgroundColor,
+    required this.contentHeight,
+  });
+
+  final String title;
+  final Color backgroundColor;
+  final double contentHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: colors.onSurface,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              height: 24 / 18,
+            ),
+          ),
+          SizedBox(
+            height: contentHeight,
+            child: Center(
+              child: Text(
+                'Placeholder',
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
