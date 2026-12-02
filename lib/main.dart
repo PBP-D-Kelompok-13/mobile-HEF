@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:hef_mobile/pages/home_page.dart';
+import 'package:hef_mobile/services/api_client.dart';
+import 'package:hef_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const HefMobileApp());
+  final apiClient = ApiClient();
+  runApp(HefMobileApp(apiClient: apiClient));
 }
 
 class HefMobileApp extends StatefulWidget {
-  const HefMobileApp({super.key});
+  const HefMobileApp({required this.apiClient, super.key});
 
+  final ApiClient apiClient;
+  
   @override
   State<HefMobileApp> createState() => _HefMobileAppState();
 }
@@ -18,13 +23,24 @@ class _HefMobileAppState extends State<HefMobileApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "HEF Mobile",
-      theme: lightTheme,
-      darkTheme: darkTheme,
-      themeMode: _themeMode,
-      debugShowCheckedModeBanner: false,
-      home: HomePage(themeMode: _themeMode, onThemeModeChanged: _setThemeMode),
+    return MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: widget.apiClient),
+        ChangeNotifierProvider<AuthState>(
+          create: (_) => AuthState(widget.apiClient),
+        ),
+      ],
+      child: MaterialApp(
+        title: "HEF Mobile",
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: _themeMode,
+        debugShowCheckedModeBanner: false,
+        home: HomePage(
+          themeMode: _themeMode,
+          onThemeModeChanged: _setThemeMode,
+        ),
+      ),
     );
   }
 
