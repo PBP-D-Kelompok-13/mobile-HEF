@@ -83,11 +83,16 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _pickEditDate() async {
     final now = DateTime.now();
+    final currentDate = DateTime(now.year, now.month, now.day);
+    final selectedDate = _editDateOfBirth;
+    final initialDate = selectedDate == null || selectedDate.isAfter(currentDate)
+        ? currentDate
+        : selectedDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _editDateOfBirth ?? DateTime(2000, 1, 1),
+      initialDate: initialDate,
       firstDate: DateTime(1900, 1, 1),
-      lastDate: now,
+      lastDate: currentDate,
     );
     if (picked == null || !mounted) return;
 
