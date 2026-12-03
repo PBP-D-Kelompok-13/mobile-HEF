@@ -4,7 +4,6 @@ import 'package:hef_mobile/config.dart';
 import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
 
-
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -75,10 +74,14 @@ class ApiException implements Exception {
         cleaned.contains('}')) {
       return '';
     }
-    if (cleaned.toLowerCase().contains('unable to log in with provided credentials')) {
+    if (cleaned.toLowerCase().contains(
+      'unable to log in with provided credentials',
+    )) {
       return 'Username or password is incorrect.';
     }
-    if (cleaned.toLowerCase().contains('authentication credentials were not provided')) {
+    if (cleaned.toLowerCase().contains(
+      'authentication credentials were not provided',
+    )) {
       return 'Please sign in to continue.';
     }
     return cleaned;
@@ -106,9 +109,11 @@ class ApiException implements Exception {
         return field
             .replaceAll('_', ' ')
             .split(' ')
-            .map((part) => part.isEmpty
-                ? part
-                : '${part[0].toUpperCase()}${part.substring(1)}')
+            .map(
+              (part) => part.isEmpty
+                  ? part
+                  : '${part[0].toUpperCase()}${part.substring(1)}',
+            )
             .join(' ');
     }
   }
@@ -118,182 +123,167 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-    ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-      : _client = client ?? http.Client();
+  ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
+    : _client = client ?? http.Client();
 
-    final http.Client _client;
-    final String baseUrl;
+  final http.Client _client;
+  final String baseUrl;
 
-    Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-    Future<User> registerUser({
-      required String username,
-      required String email,
-      required String dateOfBirth,
-      required String password,
-      required String password2,
-    }) async {
-      final response = await _client.post(
-        _uri('/api/v1/auth/register/'),
-        headers: const {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
-          'username': username,
-          'email': email,
-          'date_of_birth': dateOfBirth,
-          'password': password,
-          'password2': password2,
-        }),
-      );
+  Future<User> registerUser({
+    required String username,
+    required String email,
+    required String dateOfBirth,
+    required String password,
+    required String password2,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/register/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'email': email,
+        'date_of_birth': dateOfBirth,
+        'password': password,
+        'password2': password2,
+      }),
+    );
 
-      _ensureSuccess(response);
+    _ensureSuccess(response);
 
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      return User.fromJson(decoded);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return User.fromJson(decoded);
+  }
+
+  Future<String> obtainToken(String username, String password) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/token/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({'username': username, 'password': password}),
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    return decoded['token'] as String;
+  }
+
+  Future<void> logout({required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/logout/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> deleteAccount({required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/user/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> deactivateAccount({required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/user/deactivate/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> reactivateAccount({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/reactivate/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({'email': email, 'password': password}),
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<User> getUserProfile({required String token}) async {
+    final response = await _client.get(
+      _uri('/api/v1/user/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    return User.fromJson(decoded);
+  }
+
+  Future<User> updateUserProfile({
+    required String token,
+    required String username,
+    required String email,
+    required String dateOfBirth,
+  }) async {
+    final response = await _client.patch(
+      _uri('/api/v1/user/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'email': email,
+        'date_of_birth': dateOfBirth,
+      }),
+    );
+
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return User.fromJson(decoded);
+  }
+
+  Future<void> changePassword({
+    required String token,
+    required String oldPassword,
+    required String newPassword,
+    required String newPassword2,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/user/password/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'old_password': oldPassword,
+        'new_password': newPassword,
+        'new_password2': newPassword2,
+      }),
+    );
+
+    _ensureSuccess(response);
+  }
+
+  void _ensureSuccess(http.Response response) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return;
     }
-
-    Future<String> obtainToken(String username, String password) async {
-      final response = await _client.post(
-        _uri('/api/v1/auth/token/'),
-        headers: const {
-          'Content-Type' : 'application/json',
-          'Accept' : 'application/json',
-        },
-        body: jsonEncode({
-          'username' : username,
-          'password' : password,
-        })
-      );
-
-      _ensureSuccess(response);
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-
-      return decoded['token'] as String;
-    }
-
-    Future<void> logout({required String token}) async {
-      final response = await _client.post(
-        _uri('/api/v1/auth/logout/'),
-        headers: {
-          'Authorization' : 'Token $token',
-          'Accept': 'application/json',
-        },
-      );
-
-      _ensureSuccess(response);
-    }
-
-    Future<void> deleteAccount({required String token}) async {
-      final response = await _client.delete(
-        _uri('/api/v1/user/'),
-        headers: {
-          'Authorization': 'Token $token',
-          'Accept': 'application/json',
-        },
-      );
-
-      _ensureSuccess(response);
-    }
-
-    Future<void> deactivateAccount({required String token}) async {
-      final response = await _client.post(
-        _uri('/api/v1/user/deactivate/'),
-        headers: {
-          'Authorization': 'Token $token',
-          'Accept': 'application/json',
-        },
-      );
-
-      _ensureSuccess(response);
-    }
-
-    Future<void> reactivateAccount({
-      required String email,
-      required String password,
-    }) async {
-      final response = await _client.post(
-        _uri('/api/v1/auth/reactivate/'),
-        headers: const {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({'email': email, 'password': password}),
-      );
-
-      _ensureSuccess(response);
-    }
-
-    Future<User> getUserProfile({required String token}) async {
-      final response = await _client.get(
-        _uri('/api/v1/user/'),
-        headers: {
-          'Authorization' : 'Token $token',
-          'Accept' : 'application/json',
-        }
-      );
-
-      _ensureSuccess(response);
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-
-      return User.fromJson(decoded);
-    }
-
-    Future<User> updateUserProfile({
-      required String token,
-      required String username,
-      required String email,
-      required String dateOfBirth,
-    }) async {
-      final response = await _client.patch(
-        _uri('/api/v1/user/'),
-        headers: {
-          'Authorization': 'Token $token',
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
-          'username': username,
-          'email': email,
-          'date_of_birth': dateOfBirth,
-        }),
-      );
-
-      _ensureSuccess(response);
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      return User.fromJson(decoded);
-    }
-
-    Future<void> changePassword({
-      required String token,
-      required String oldPassword,
-      required String newPassword,
-      required String newPassword2,
-    }) async {
-      final response = await _client.post(
-        _uri('/api/v1/user/password/'),
-        headers: {
-          'Authorization': 'Token $token',
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
-          'old_password': oldPassword,
-          'new_password': newPassword,
-          'new_password2': newPassword2,
-        }),
-      );
-
-      _ensureSuccess(response);
-    }
-
-    void _ensureSuccess(http.Response response) {
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return;
-      }
-      throw ApiException(response.statusCode, response.body);
+    throw ApiException(response.statusCode, response.body);
   }
 }

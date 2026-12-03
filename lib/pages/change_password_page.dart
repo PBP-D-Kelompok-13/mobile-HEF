@@ -46,9 +46,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -74,9 +73,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       focusedBorder: border.copyWith(
         borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
-      errorBorder: border.copyWith(
-        borderSide: BorderSide(color: colors.error),
-      ),
+      errorBorder: border.copyWith(borderSide: BorderSide(color: colors.error)),
       focusedErrorBorder: border.copyWith(
         borderSide: BorderSide(color: colors.error, width: 1.5),
       ),
@@ -95,10 +92,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: colors.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -115,10 +110,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Change Password'),
-        titleSpacing: 8,
-      ),
+      appBar: AppBar(title: const Text('Change Password'), titleSpacing: 8),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(

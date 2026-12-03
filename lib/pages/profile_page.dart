@@ -85,7 +85,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final now = DateTime.now();
     final currentDate = DateTime(now.year, now.month, now.day);
     final selectedDate = _editDateOfBirth;
-    final initialDate = selectedDate == null || selectedDate.isAfter(currentDate)
+    final initialDate =
+        selectedDate == null || selectedDate.isAfter(currentDate)
         ? currentDate
         : selectedDate;
     final picked = await showDatePicker(
@@ -131,9 +132,8 @@ class _ProfilePageState extends State<ProfilePage> {
       await _reload();
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -223,15 +223,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
       if (!mounted) return;
       auth.clearSession();
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.home,
-        (route) => false,
-      );
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -265,10 +262,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        errorMessage,
-                        textAlign: TextAlign.center,
-                      ),
+                      Text(errorMessage, textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _reload,
@@ -416,10 +410,8 @@ class _ProfilePageState extends State<ProfilePage> {
           onPressed: () async {
             await context.read<AuthState>().logout();
             if (!context.mounted) return;
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              AppRoutes.home,
-              (route) => false,
-            );
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
           },
           icon: const Icon(Icons.logout, size: 16),
           label: const Text('Logout'),
@@ -637,10 +629,8 @@ class _ProfileEditForm extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: colors.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         TextFormField(

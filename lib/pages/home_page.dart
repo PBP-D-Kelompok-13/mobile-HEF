@@ -44,9 +44,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final authState = context.watch<AuthState>();
     final isLoggedIn = authState.isLoggedIn;
-    final profileFuture = isLoggedIn
-        ? _profileForToken(authState.token)
-        : null;
+    final profileFuture = isLoggedIn ? _profileForToken(authState.token) : null;
 
     final colorScheme = Theme.of(context).colorScheme;
     final accents = Theme.of(context).extension<HefAccentColors>()!;
@@ -220,7 +218,7 @@ class _HomePageState extends State<HomePage> {
             ),
 
             const SizedBox(height: 16),
-            
+
             ToolCard(
               imagePath: 'assets/images/tools-pantry.png',
               title: 'Inventorize Your Home Pantry',

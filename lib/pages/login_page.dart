@@ -34,9 +34,8 @@ class _LoginPageState extends State<LoginPage> {
     } on ApiException catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (error) {
       if (!mounted) return;
 
@@ -143,9 +142,8 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => Navigator.of(context).pushNamed(
-                  AppRoutes.register,
-                ),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.register),
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,

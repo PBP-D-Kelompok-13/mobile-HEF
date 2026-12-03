@@ -72,16 +72,13 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created. You can now log in.'),
-        ),
+        const SnackBar(content: Text('Account created. You can now log in.')),
       );
       Navigator.of(context).popUntil(ModalRoute.withName(AppRoutes.login));
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -117,9 +114,7 @@ class _RegisterPageState extends State<RegisterPage> {
       focusedBorder: border.copyWith(
         borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
-      errorBorder: border.copyWith(
-        borderSide: BorderSide(color: colors.error),
-      ),
+      errorBorder: border.copyWith(borderSide: BorderSide(color: colors.error)),
       focusedErrorBorder: border.copyWith(
         borderSide: BorderSide(color: colors.error, width: 1.5),
       ),
@@ -169,10 +164,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Register'),
-        titleSpacing: 8,
-      ),
+      appBar: AppBar(title: const Text('Register'), titleSpacing: 8),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -286,9 +278,8 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () => Navigator.of(context).pushNamed(
-                  AppRoutes.reactivate,
-                ),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.reactivate),
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,

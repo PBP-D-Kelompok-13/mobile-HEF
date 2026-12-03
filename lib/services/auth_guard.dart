@@ -6,9 +6,8 @@ import 'package:provider/provider.dart';
 Future<bool> ensureLoggedIn(BuildContext context) async {
   if (context.read<AuthState>().isLoggedIn) return true;
 
-  final bool? loggedIn = await Navigator.of(context).pushNamed<bool>(
-    AppRoutes.login,
-  );
+  final bool? loggedIn = await Navigator.of(context)
+      .pushNamed<bool>(AppRoutes.login);
 
   return loggedIn ?? false;
 }

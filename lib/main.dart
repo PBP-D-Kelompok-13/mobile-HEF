@@ -20,7 +20,7 @@ class HefMobileApp extends StatefulWidget {
   const HefMobileApp({required this.apiClient, super.key});
 
   final ApiClient apiClient;
-  
+
   @override
   State<HefMobileApp> createState() => _HefMobileAppState();
 }
@@ -151,4 +151,3 @@ final darkTheme = ThemeData(
     ),
   ],
 );
-

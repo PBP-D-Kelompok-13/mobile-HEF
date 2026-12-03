@@ -35,16 +35,13 @@ class _ReactivatePageState extends State<ReactivatePage> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account reactivated. Please log in.'),
-        ),
+        const SnackBar(content: Text('Account reactivated. Please log in.')),
       );
       Navigator.of(context).popUntil(ModalRoute.withName(AppRoutes.login));
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.userMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -63,9 +60,8 @@ class _ReactivatePageState extends State<ReactivatePage> {
     );
     return InputDecoration(
       hintText: hint,
-      hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-        color: colors.onSurfaceVariant,
-      ),
+      hintStyle: Theme.of(context).textTheme.bodyLarge
+          ?.copyWith(color: colors.onSurfaceVariant),
       filled: true,
       fillColor: colors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -82,10 +78,7 @@ class _ReactivatePageState extends State<ReactivatePage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Reactivate Account'),
-        titleSpacing: 8,
-      ),
+      appBar: AppBar(title: const Text('Reactivate Account'), titleSpacing: 8),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
