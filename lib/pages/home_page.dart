@@ -1,5 +1,5 @@
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
-import 'package:hef_mobile/pages/profile_page.dart';
+import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/auth_guard.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -220,16 +220,12 @@ class HomePage extends StatelessWidget {
                   icon: isLoggedIn ? Icons.person_outline : Icons.login,
                   label: isLoggedIn ? 'Profile' : 'Login',
                   onTap: () async {
-                    if (!isLoggedIn) {
-                      await ensureLoggedIn(context);
-                      return; 
+                    if (!context.read<AuthState>().isLoggedIn) {
+                      final loggedIn = await ensureLoggedIn(context);
+                      if (!loggedIn || !context.mounted) return;
                     }
 
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ProfilePage(),
-                      )
-                    );
+                    Navigator.of(context).pushNamed(AppRoutes.profile);
                   },
                 ),
               ],

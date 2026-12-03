@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:hef_mobile/models/user.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -141,19 +142,19 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: 8),
         _AccountDetailCard(label: 'Date Of Birth', value: dateText),
         const SizedBox(height: 16),
-        _PlaceholderSection(
+        _ProfileSectionCard(
           title: 'Product Search History',
           backgroundColor: accents.green,
           contentHeight: 168,
         ),
         const SizedBox(height: 16),
-        _PlaceholderSection(
+        _ProfileSectionCard(
           title: 'Your Pantry',
           backgroundColor: accents.yellow,
           contentHeight: 224,
         ),
         const SizedBox(height: 16),
-        _PlaceholderSection(
+        _ProfileSectionCard(
           title: 'Saved Recipes',
           backgroundColor: accents.pink,
           contentHeight: 224,
@@ -163,8 +164,10 @@ class _ProfilePageState extends State<ProfilePage> {
           onPressed: () async {
             await context.read<AuthState>().logout();
             if (!context.mounted) return;
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil('/', (route) => false);
+            Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.home,
+              (route) => false,
+            );
           },
           icon: const Icon(Icons.logout, size: 16),
           label: const Text('Logout'),
@@ -298,8 +301,8 @@ class _AccountDetailCard extends StatelessWidget {
   }
 }
 
-class _PlaceholderSection extends StatelessWidget {
-  const _PlaceholderSection({
+class _ProfileSectionCard extends StatelessWidget {
+  const _ProfileSectionCard({
     required this.title,
     required this.backgroundColor,
     required this.contentHeight,
