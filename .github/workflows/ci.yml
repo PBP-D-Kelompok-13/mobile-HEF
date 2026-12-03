@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,6 +15,8 @@ jobs:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2
     with:
       setup: dart run build_runner build --delete-conflicting-outputs
+      analyze_directories: lib
+      format_directories: lib
       coverage_excludes: "**/*.g.dart"
       min_coverage: 0
       timeout_minutes: 15
@@ -35,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate serialization code
+      - name: Generate JSON serialization code
         run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Check API_BASE_URL repository variable
