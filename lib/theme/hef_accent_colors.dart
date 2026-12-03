@@ -6,12 +6,14 @@ class HefAccentColors extends ThemeExtension<HefAccentColors> {
     required this.blue,
     required this.green,
     required this.pink,
+    required this.orange,
   });
 
   final Color yellow;
   final Color blue;
   final Color green;
   final Color pink;
+  final Color orange;
 
   @override
   HefAccentColors copyWith({
@@ -19,12 +21,14 @@ class HefAccentColors extends ThemeExtension<HefAccentColors> {
     Color? blue,
     Color? green,
     Color? pink,
+    Color? orange,
   }) {
     return HefAccentColors(
       yellow: yellow ?? this.yellow,
       blue: blue ?? this.blue,
       green: green ?? this.green,
       pink: pink ?? this.pink,
+      orange: orange ?? this.orange,
     );
   }
 
@@ -37,6 +41,7 @@ class HefAccentColors extends ThemeExtension<HefAccentColors> {
       blue: Color.lerp(blue, other.blue, t)!,
       green: Color.lerp(green, other.green, t)!,
       pink: Color.lerp(pink, other.pink, t)!,
+      orange: Color.lerp(orange, other.orange, t)!,
     );
   }
 }

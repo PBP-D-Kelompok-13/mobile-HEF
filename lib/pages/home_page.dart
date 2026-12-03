@@ -1,11 +1,13 @@
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:hef_mobile/routes.dart';
+import 'package:hef_mobile/models/user.dart';
+import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_guard.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     required this.themeMode,
@@ -16,8 +18,35 @@ class HomePage extends StatelessWidget {
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String? _profileToken;
+  Future<User>? _profileFuture;
+
+  Future<User>? _profileForToken(String? token) {
+    if (token == null) {
+      _profileToken = null;
+      _profileFuture = null;
+      return null;
+    }
+
+    if (_profileToken != token) {
+      _profileToken = token;
+      _profileFuture = context.read<ApiClient>().getUserProfile(token: token);
+    }
+
+    return _profileFuture;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final authState = context.watch<AuthState>();
+    final isLoggedIn = authState.isLoggedIn;
+    final profileFuture = isLoggedIn
+        ? _profileForToken(authState.token)
+        : null;
 
     final colorScheme = Theme.of(context).colorScheme;
     final accents = Theme.of(context).extension<HefAccentColors>()!;
@@ -56,9 +85,9 @@ class HomePage extends StatelessWidget {
                   icon: Icon(Icons.dark_mode_outlined),
                 ),
               ],
-              selected: {themeMode},
+              selected: {widget.themeMode},
               onSelectionChanged: (selection) {
-                onThemeModeChanged(selection.first);
+                widget.onThemeModeChanged(selection.first);
               },
             ),
           ),
@@ -80,6 +109,23 @@ class HomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (isLoggedIn) ...[
+                    FutureBuilder<User>(
+                      future: profileFuture,
+                      builder: (context, snapshot) => Text(
+                        snapshot.hasData
+                            ? 'Welcome back, ${snapshot.data!.username}!'
+                            : 'Welcome back!',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: accents.orange,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          height: 20 / 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Row(
                     children: [
                       Image.asset(

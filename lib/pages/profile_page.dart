@@ -47,6 +47,102 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<bool> _confirmAccountAction({required bool deleting}) async {
+    final colors = Theme.of(context).colorScheme;
+    final accents = Theme.of(context).extension<HefAccentColors>()!;
+    final textTheme = Theme.of(context).textTheme;
+    final title = deleting
+        ? 'Are you sure you want to delete your account?'
+        : 'Are you sure you want to deactivate your account?';
+
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            title: Text(
+              title,
+              style: textTheme.titleMedium?.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            buttonPadding: EdgeInsets.zero,
+            actions: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'No, take me back!',
+                      style: const TextStyle(
+                        fontFamily: 'SourceSans3',
+                        fontSize: 14,
+                      ).copyWith(color: colors.primary),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accents.orange,
+                      foregroundColor: colors.onSurface,
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                    ),
+                    child: const Text("Yes, I'm sure"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> _runAccountAction({required bool deleting}) async {
+    final confirmed = await _confirmAccountAction(deleting: deleting);
+    if (!confirmed || !mounted) return;
+
+    final auth = context.read<AuthState>();
+    final token = auth.token;
+    if (token == null) return;
+
+    try {
+      final apiClient = context.read<ApiClient>();
+      if (deleting) {
+        await apiClient.deleteAccount(token: token);
+      } else {
+        await apiClient.deactivateAccount(token: token);
+      }
+
+      if (!mounted) return;
+      auth.clearSession();
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.home,
+        (route) => false,
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.userMessage)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not connect. Please try again.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,6 +157,10 @@ class _ProfilePageState extends State<ProfilePage> {
           }
 
           if (snapshot.hasError) {
+            final error = snapshot.error;
+            final errorMessage = error is ApiException
+                ? error.userMessage
+                : 'Could not load your profile. Please try again.';
             return _refreshable(
               child: Center(
                 child: Padding(
@@ -69,7 +169,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Failed to load user data: ${snapshot.error}',
+                        errorMessage,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -158,6 +258,42 @@ class _ProfilePageState extends State<ProfilePage> {
           title: 'Saved Recipes',
           backgroundColor: accents.pink,
           contentHeight: 224,
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 56,
+          child: ElevatedButton(
+            onPressed: () => _runAccountAction(deleting: true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: accents.orange,
+              foregroundColor: colors.onSurface,
+              shape: const StadiumBorder(),
+              textStyle: const TextStyle(
+                fontFamily: 'SpaceGrotesk',
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            child: const Text('Delete Account'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 56,
+          child: ElevatedButton(
+            onPressed: () => _runAccountAction(deleting: false),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: accents.orange,
+              foregroundColor: colors.onSurface,
+              shape: const StadiumBorder(),
+              textStyle: const TextStyle(
+                fontFamily: 'SpaceGrotesk',
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            child: const Text('Deactivate Account'),
+          ),
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(

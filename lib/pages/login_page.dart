@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/routes.dart';
 import 'package:provider/provider.dart';
 
 class LoginPage extends StatefulWidget {
@@ -34,7 +35,7 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error(${error.statusCode}): ${error.message}')),
+        SnackBar(content: Text(error.userMessage)),
       );
     } catch (error) {
       if (!mounted) return;
@@ -141,18 +142,33 @@ class _LoginPageState extends State<LoginPage> {
                 },
               ),
               const SizedBox(height: 12),
-              Text.rich(
-                TextSpan(
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.primary,
-                    fontSize: 10,
-                  ),
-                  children: const [
-                    TextSpan(text: "Don't have an account yet? "),
-                    TextSpan(text: 'Click here to register!'),
-                  ],
+              TextButton(
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AppRoutes.register,
                 ),
-                textAlign: TextAlign.center,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  alignment: Alignment.center,
+                  foregroundColor: colors.primary,
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.primary,
+                      fontSize: 10,
+                    ),
+                    children: const [
+                      TextSpan(text: "Don't have an account yet? "),
+                      TextSpan(
+                        text: 'Click here to register!',
+                        style: TextStyle(decoration: TextDecoration.underline),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
               const SizedBox(height: 16),
               SizedBox(

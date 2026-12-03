@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hef_mobile/pages/home_page.dart';
 import 'package:hef_mobile/pages/login_page.dart';
 import 'package:hef_mobile/pages/profile_page.dart';
+import 'package:hef_mobile/pages/register_page.dart';
+import 'package:hef_mobile/pages/reactivate_page.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
@@ -47,6 +49,8 @@ class _HefMobileAppState extends State<HefMobileApp> {
             onThemeModeChanged: _setThemeMode,
           ),
           AppRoutes.login: (_) => const LoginPage(),
+          AppRoutes.register: (_) => const RegisterPage(),
+          AppRoutes.reactivate: (_) => const ReactivatePage(),
           AppRoutes.profile: (_) => const ProfilePage(),
         },
       ),
@@ -98,6 +102,7 @@ final lightTheme = ThemeData(
       blue: Color(0xFFBDF3FA),
       green: Color(0xFFAAEB8C),
       pink: Color(0xFFEBD4DE),
+      orange: Color(0xFFFF6B5E),
     ),
   ],
 );
@@ -140,6 +145,7 @@ final darkTheme = ThemeData(
       blue: Color(0xFF203D41),
       green: Color(0xFF263C1B),
       pink: Color(0xFF462535),
+      orange: Color(0xFFFF8A65),
     ),
   ],
 );
