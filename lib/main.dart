@@ -4,6 +4,7 @@ import 'package:hef_mobile/pages/login_page.dart';
 import 'package:hef_mobile/pages/profile_page.dart';
 import 'package:hef_mobile/pages/register_page.dart';
 import 'package:hef_mobile/pages/reactivate_page.dart';
+import 'package:hef_mobile/pages/change_password_page.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
@@ -51,6 +52,7 @@ class _HefMobileAppState extends State<HefMobileApp> {
           AppRoutes.login: (_) => const LoginPage(),
           AppRoutes.register: (_) => const RegisterPage(),
           AppRoutes.reactivate: (_) => const ReactivatePage(),
+          AppRoutes.changePassword: (_) => const ChangePasswordPage(),
           AppRoutes.profile: (_) => const ProfilePage(),
         },
       ),

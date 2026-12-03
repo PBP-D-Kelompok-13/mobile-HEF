@@ -16,6 +16,11 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final _profileFormKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _dateOfBirthController = TextEditingController();
+
   static const _avatarAssets = [
     'assets/images/avatar-1.png',
     'assets/images/avatar-2.png',
@@ -24,12 +29,23 @@ class _ProfilePageState extends State<ProfilePage> {
 
   late Future<User> _userFuture;
   late final String _avatarAsset;
+  DateTime? _editDateOfBirth;
+  bool _isEditingProfile = false;
+  bool _isSavingProfile = false;
 
   @override
   void initState() {
     super.initState();
     _avatarAsset = _avatarAssets[Random().nextInt(_avatarAssets.length)];
     _userFuture = _fetchUser();
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _dateOfBirthController.dispose();
+    super.dispose();
   }
 
   Future<User> _fetchUser() {
@@ -44,6 +60,82 @@ class _ProfilePageState extends State<ProfilePage> {
       await future;
     } catch (_) {
       // FutureBuilder displays the request error; RefreshIndicator can finish.
+    }
+  }
+
+  void _startEditingProfile(User user) {
+    _usernameController.text = user.username;
+    _emailController.text = user.email;
+    _editDateOfBirth = user.dateOfBirth;
+    _dateOfBirthController.text = _formatEditDate(user.dateOfBirth);
+    setState(() => _isEditingProfile = true);
+  }
+
+  String _formatEditDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/'
+      '${date.month.toString().padLeft(2, '0')}/'
+      '${date.year}';
+
+  String _formatApiDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  Future<void> _pickEditDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _editDateOfBirth ?? DateTime(2000, 1, 1),
+      firstDate: DateTime(1900, 1, 1),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _editDateOfBirth = DateTime(picked.year, picked.month, picked.day);
+      _dateOfBirthController.text = _formatEditDate(picked);
+    });
+  }
+
+  void _cancelProfileEdit() {
+    setState(() => _isEditingProfile = false);
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_profileFormKey.currentState!.validate()) return;
+    final dateOfBirth = _editDateOfBirth;
+    if (dateOfBirth == null) return;
+
+    final token = context.read<AuthState>().token;
+    if (token == null) return;
+
+    setState(() => _isSavingProfile = true);
+    try {
+      await context.read<ApiClient>().updateUserProfile(
+        token: token,
+        username: _usernameController.text.trim(),
+        email: _emailController.text.trim(),
+        dateOfBirth: _formatApiDate(dateOfBirth),
+      );
+
+      if (!mounted) return;
+      setState(() => _isEditingProfile = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully.')),
+      );
+      await _reload();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.userMessage)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not connect. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingProfile = false);
     }
   }
 
@@ -233,14 +325,33 @@ class _ProfilePageState extends State<ProfilePage> {
         _ProfileHeader(
           username: user.username,
           avatarAsset: _avatarAsset,
-          onEditPressed: () {},
+          isEditing: _isEditingProfile,
+          onEditPressed: _isEditingProfile
+              ? _cancelProfileEdit
+              : () => _startEditingProfile(user),
         ),
         const SizedBox(height: 16),
-        _AccountDetailCard(label: 'Email', value: user.email),
+        if (_isEditingProfile)
+          _ProfileEditForm(
+            formKey: _profileFormKey,
+            usernameController: _usernameController,
+            emailController: _emailController,
+            dateOfBirthController: _dateOfBirthController,
+            onPickDate: _pickEditDate,
+            onSave: _saveProfile,
+            onCancel: _cancelProfileEdit,
+            isSaving: _isSavingProfile,
+          )
+        else ...[
+          _AccountDetailCard(label: 'Email', value: user.email),
+          const SizedBox(height: 8),
+          _AccountDetailCard(label: 'Date Of Birth', value: dateText),
+        ],
         const SizedBox(height: 8),
-        const _AccountDetailCard(label: 'Password', value: '••••••••••••'),
-        const SizedBox(height: 8),
-        _AccountDetailCard(label: 'Date Of Birth', value: dateText),
+        _PasswordCard(
+          onChangePassword: () =>
+              Navigator.of(context).pushNamed(AppRoutes.changePassword),
+        ),
         const SizedBox(height: 16),
         _ProfileSectionCard(
           title: 'Product Search History',
@@ -328,11 +439,13 @@ class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.username,
     required this.avatarAsset,
+    required this.isEditing,
     required this.onEditPressed,
   });
 
   final String username;
   final String avatarAsset;
+  final bool isEditing;
   final VoidCallback onEditPressed;
 
   @override
@@ -369,7 +482,7 @@ class _ProfileHeader extends StatelessWidget {
               height: 48,
               child: IconButton(
                 onPressed: onEditPressed,
-                tooltip: 'Edit profile',
+                tooltip: isEditing ? 'Cancel profile edit' : 'Edit profile',
                 padding: EdgeInsets.zero,
                 icon: Container(
                   width: 42,
@@ -379,7 +492,7 @@ class _ProfileHeader extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.edit_outlined,
+                    isEditing ? Icons.close : Icons.edit_outlined,
                     size: 18,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -389,6 +502,229 @@ class _ProfileHeader extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _ProfileEditForm extends StatelessWidget {
+  const _ProfileEditForm({
+    required this.formKey,
+    required this.usernameController,
+    required this.emailController,
+    required this.dateOfBirthController,
+    required this.onPickDate,
+    required this.onSave,
+    required this.onCancel,
+    required this.isSaving,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController usernameController;
+  final TextEditingController emailController;
+  final TextEditingController dateOfBirthController;
+  final VoidCallback onPickDate;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+  final bool isSaving;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _editField(
+            context,
+            label: 'Username',
+            controller: usernameController,
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Username cannot be empty.'
+                : null,
+          ),
+          const SizedBox(height: 16),
+          _editField(
+            context,
+            label: 'Email',
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Email cannot be empty.';
+              }
+              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                  .hasMatch(value.trim())) {
+                return 'Enter a valid email address.';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          _editField(
+            context,
+            label: 'Date Of Birth',
+            controller: dateOfBirthController,
+            readOnly: true,
+            onTap: onPickDate,
+            suffixIcon: const Icon(Icons.calendar_month_outlined),
+            validator: (value) => value == null || value.isEmpty
+                ? 'Select your date of birth.'
+                : null,
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 56,
+            child: ElevatedButton(
+              onPressed: isSaving ? null : onSave,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.primary,
+                foregroundColor: colors.surface,
+                shape: const StadiumBorder(),
+              ),
+              child: isSaving
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colors.surface,
+                      ),
+                    )
+                  : const Text('Save'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 56,
+            child: ElevatedButton(
+              onPressed: isSaving ? null : onCancel,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.primary,
+                shape: const StadiumBorder(),
+              ),
+              child: const Text('Cancel'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _editField(
+    BuildContext context, {
+    required String label,
+    required TextEditingController controller,
+    required String? Function(String?) validator,
+    TextInputType? keyboardType,
+    bool readOnly = false,
+    VoidCallback? onTap,
+    Widget? suffixIcon,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: colors.outline),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: colors.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          readOnly: readOnly,
+          onTap: onTap,
+          validator: validator,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: colors.surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            suffixIcon: suffixIcon,
+            enabledBorder: border,
+            focusedBorder: border.copyWith(
+              borderSide: BorderSide(color: colors.primary, width: 1.5),
+            ),
+            errorBorder: border.copyWith(
+              borderSide: BorderSide(color: colors.error),
+            ),
+            focusedErrorBorder: border.copyWith(
+              borderSide: BorderSide(color: colors.error, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PasswordCard extends StatelessWidget {
+  const _PasswordCard({required this.onChangePassword});
+
+  final VoidCallback onChangePassword;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outline),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Password',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    height: 20 / 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '••••••••••••',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colors.onSurface,
+                    fontSize: 16,
+                    height: 24 / 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            onPressed: onChangePassword,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.secondaryContainer,
+              foregroundColor: colors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              shape: const StadiumBorder(),
+            ),
+            child: const Text('Change Password'),
+          ),
+        ],
+      ),
     );
   }
 }

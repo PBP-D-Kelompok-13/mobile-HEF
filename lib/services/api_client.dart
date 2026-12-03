@@ -96,6 +96,12 @@ class ApiException implements Exception {
         return 'Password';
       case 'password2':
         return 'Confirm password';
+      case 'old_password':
+        return 'Current password';
+      case 'new_password':
+        return 'New password';
+      case 'new_password2':
+        return 'Confirm new password';
       default:
         return field
             .replaceAll('_', ' ')
@@ -234,6 +240,54 @@ class ApiClient {
       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
       return User.fromJson(decoded);
+    }
+
+    Future<User> updateUserProfile({
+      required String token,
+      required String username,
+      required String email,
+      required String dateOfBirth,
+    }) async {
+      final response = await _client.patch(
+        _uri('/api/v1/user/'),
+        headers: {
+          'Authorization': 'Token $token',
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'username': username,
+          'email': email,
+          'date_of_birth': dateOfBirth,
+        }),
+      );
+
+      _ensureSuccess(response);
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      return User.fromJson(decoded);
+    }
+
+    Future<void> changePassword({
+      required String token,
+      required String oldPassword,
+      required String newPassword,
+      required String newPassword2,
+    }) async {
+      final response = await _client.post(
+        _uri('/api/v1/user/password/'),
+        headers: {
+          'Authorization': 'Token $token',
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'old_password': oldPassword,
+          'new_password': newPassword,
+          'new_password2': newPassword2,
+        }),
+      );
+
+      _ensureSuccess(response);
     }
 
     void _ensureSuccess(http.Response response) {

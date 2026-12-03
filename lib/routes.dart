@@ -3,5 +3,6 @@ class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const reactivate = '/reactivate';
+  static const changePassword = '/change-password';
   static const profile = '/profile';
 }
