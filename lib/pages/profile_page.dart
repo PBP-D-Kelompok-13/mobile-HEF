@@ -409,7 +409,7 @@ class _ProfilePageState extends State<ProfilePage> {
         OutlinedButton.icon(
           onPressed: () async {
             await context.read<AuthState>().logout();
-            if (!context.mounted) return;
+            if (!mounted) return;
             Navigator.of(context)
                 .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
           },
