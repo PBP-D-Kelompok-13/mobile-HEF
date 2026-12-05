@@ -12,7 +12,7 @@ import 'package:provider/provider.dart';
 
 void main() {
   testWidgets(
-    'A draft created in Recipes can be opened and edited through Saved',
+    'A saved draft immediately shows nutrition after analysis from either edit entry',
     (tester) async {
       Map<String, Object?>? saved;
       final client = ApiClient(
@@ -34,13 +34,21 @@ void main() {
           }
           if (method == 'POST' || method == 'PATCH') {
             final input = jsonDecode(request.body) as Map<String, dynamic>;
+            final analyzed = input['action'] == 'analyze';
             saved = {
               ...?saved,
               ...input,
               'id': 11,
               'source': 'own',
-              'is_draft': input['action'] == 'draft',
+              'is_draft': !analyzed,
               'created_at': '2026-12-05T14:00:00+07:00',
+              'health_score': analyzed ? 65 : null,
+              'nutrition': {
+                'nutrients': [
+                  if (analyzed)
+                    {'name': 'Calories', 'amount': 180, 'unit': 'kcal'},
+                ],
+              },
             };
             return _response(saved, method == 'POST' ? 201 : 200);
           }
@@ -95,6 +103,18 @@ void main() {
       expect((saved?['ingredient_items'] as List).single['name'], 'Carrot');
 
       await _tap(tester, find.text('View'));
+      await _tap(tester, find.text('Edit recipe'));
+      await _tap(tester, find.text('Analyze recipe'));
+      expect(find.text('Calories per serving'), findsOneWidget);
+      expect(find.textContaining('Analyze the recipe'), findsNothing);
+      await _tap(tester, find.text('Back to recipes'));
+      expect(find.text('Draft'), findsNothing);
+
+      await _tap(tester, find.text('Edit'));
+      await _tap(tester, find.text('Analyze recipe'));
+      expect(find.text('Calories per serving'), findsOneWidget);
+      expect(find.textContaining('Analyze the recipe'), findsNothing);
+
       await _tap(tester, find.text('Delete recipe'));
       await _tap(tester, find.text('Cancel'));
       expect(saved, isNotNull);

@@ -145,6 +145,10 @@ class _RecipeModuleBodyState extends State<_RecipeModuleBody> {
         );
     if (!mounted || result == null) return;
     _refreshSaved();
+    if (!result.recipe.isDraft) {
+      await _viewSaved(result.recipe, initial: result);
+      return;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Recipe updated.')));
   }

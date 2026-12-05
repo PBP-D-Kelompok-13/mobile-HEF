@@ -55,7 +55,9 @@ class _SavedRecipeDetailPageState extends State<SavedRecipeDetailPage> {
           ),
         );
     if (!mounted || updated == null) return;
-    setState(() => _recipe = Future.value(updated));
+    setState(() {
+      _recipe = Future.value(updated);
+    });
     widget.onChanged(updated.recipe);
   }
 
