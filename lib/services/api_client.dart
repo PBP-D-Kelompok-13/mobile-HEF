@@ -1,12 +1,15 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:hef_mobile/config.dart';
 import 'package:hef_mobile/models/recipe_author_input.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
+import 'package:hef_mobile/models/recipe_photo_upload.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
 import 'package:hef_mobile/models/saved_recipe.dart';
 import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -345,14 +348,46 @@ class ApiClient {
     required RecipeAuthorInput input,
     required bool analyze,
     int? id,
+    RecipePhotoUpload? photo,
+    bool removePhoto = false,
   }) async {
-    final json = await _recipeRequest(
-      id == null ? 'POST' : 'PATCH',
-      _uri(id == null ? '/api/v1/recipes/' : '/api/v1/recipes/$id/'),
-      token,
-      body: input.toJson(analyze: analyze),
-    );
+    final method = id == null ? 'POST' : 'PATCH';
+    final url = _uri(id == null ? '/api/v1/recipes/' : '/api/v1/recipes/$id/');
+    final body = input.toJson(analyze: analyze);
+    if (removePhoto) body['remove_photo'] = true;
+    final Map<String, dynamic> json;
+    if (photo == null) {
+      json = await _recipeRequest(method, url, token, body: body);
+    } else {
+      final request = http.MultipartRequest(method, url);
+      request.fields.addAll({
+        for (final entry in body.entries)
+          entry.key: entry.value is List
+              ? jsonEncode(entry.value)
+              : entry.value.toString(),
+      });
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'photo',
+          photo.bytes,
+          filename: photo.fileName,
+          contentType: MediaType('image', photo.subtype),
+        ),
+      );
+      json = _recipeJson(await _sendRecipeRequest(request, token));
+    }
     return RecipeResult.fromJson(json, SavedRecipeSummary.fromJson(json));
+  }
+
+  Future<Uint8List> getSavedRecipePhoto({
+    required String token,
+    required int id,
+  }) async {
+    final response = await _sendRecipeRequest(
+      http.Request('GET', _uri('/api/v1/recipes/$id/photo/')),
+      token,
+    );
+    return response.bodyBytes;
   }
 
   Future<RecipeResult<SavedRecipeSummary>> getSavedRecipe({
@@ -409,20 +444,31 @@ class ApiClient {
     String token, {
     Map<String, Object>? body,
   }) async {
-    final request = http.Request(method, url)
-      ..headers.addAll({
-        'Authorization': 'Token $token',
-        'Accept': 'application/json',
-      });
+    final request = http.Request(method, url);
     if (body != null) {
       request.headers['Content-Type'] = 'application/json; charset=utf-8';
       request.body = jsonEncode(body);
     }
+    return _recipeJson(await _sendRecipeRequest(request, token));
+  }
+
+  Future<http.Response> _sendRecipeRequest(
+    http.BaseRequest request,
+    String token,
+  ) async {
+    request.headers.addAll({
+      'Authorization': 'Token $token',
+      'Accept': 'application/json',
+    });
     final response = await _client
         .send(request)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 20));
     _ensureSuccess(response);
+    return response;
+  }
+
+  Map<String, dynamic> _recipeJson(http.Response response) {
     if (response.statusCode == 204) return const {};
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
