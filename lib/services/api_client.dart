@@ -394,8 +394,13 @@ class ApiClient {
   Future<void> removeRecipeBookmark({
     required String token,
     required int savedId,
+  }) => deleteSavedRecipe(token: token, id: savedId);
+
+  Future<void> deleteSavedRecipe({
+    required String token,
+    required int id,
   }) async {
-    await _recipeRequest('DELETE', _uri('/api/v1/recipes/$savedId/'), token);
+    await _recipeRequest('DELETE', _uri('/api/v1/recipes/$id/'), token);
   }
 
   Future<Map<String, dynamic>> _recipeRequest(

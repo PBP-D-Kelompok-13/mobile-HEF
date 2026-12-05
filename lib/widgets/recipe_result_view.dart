@@ -16,6 +16,12 @@ class RecipeResultView extends StatelessWidget {
     required this.bookmarkPending,
     required this.onBookmark,
     required this.onBack,
+    this.eyebrow = 'From Spoonacular',
+    this.backLabel = 'Back to results',
+    this.actionLabel,
+    this.photo,
+    this.draft = false,
+    this.onDelete,
   });
 
   final RecipeResult result;
@@ -23,6 +29,12 @@ class RecipeResultView extends StatelessWidget {
   final bool bookmarkPending;
   final VoidCallback? onBookmark;
   final VoidCallback onBack;
+  final String eyebrow;
+  final String backLabel;
+  final String? actionLabel;
+  final Widget? photo;
+  final bool draft;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +56,7 @@ class RecipeResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('From Spoonacular', style: _muted(context)),
+        Text(eyebrow, style: _muted(context)),
         const SizedBox(height: 8),
         Text(
           recipe.title,
@@ -61,10 +73,7 @@ class RecipeResultView extends StatelessWidget {
             Expanded(
               child: FilledButton.tonal(
                 onPressed: onBack,
-                child: const Text(
-                  'Back to results',
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(backLabel, textAlign: TextAlign.center),
               ),
             ),
             const SizedBox(width: 16),
@@ -74,7 +83,8 @@ class RecipeResultView extends StatelessWidget {
                 child: Text(
                   bookmarkPending
                       ? (isSaved ? 'Removing…' : 'Saving…')
-                      : (isSaved ? 'Remove bookmark' : 'Save recipe'),
+                      : (actionLabel ??
+                            (isSaved ? 'Remove bookmark' : 'Save recipe')),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -85,7 +95,11 @@ class RecipeResultView extends StatelessWidget {
         _ResultSection(
           title: 'About this recipe',
           children: [
-            RecipePhoto(imageUrl: recipe.imageUrl, height: 250),
+            photo ?? RecipePhoto(imageUrl: recipe.imageUrl, height: 250),
+            if (draft)
+              const Text(
+                'Draft · Analyze the recipe to see nutrition and Health Score.',
+              ),
             if (result.description.isNotEmpty)
               Text(result.description, style: theme.textTheme.bodyMedium),
             if (recipe.diets.isNotEmpty)
@@ -191,6 +205,13 @@ class RecipeResultView extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
+        ],
+        if (onDelete != null) ...[
+          const SizedBox(height: 20),
+          TextButton(
+            onPressed: bookmarkPending ? null : onDelete,
+            child: const Text('Delete recipe'),
           ),
         ],
       ],

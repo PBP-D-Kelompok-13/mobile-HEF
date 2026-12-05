@@ -15,11 +15,13 @@ class SavedRecipeSummary extends RecipeSummary {
     required super.imageUrl,
     required this.isDraft,
     required this.createdAt,
+    this.spoonacularId,
   });
 
   factory SavedRecipeSummary.fromJson(Map<String, dynamic> json) {
     return SavedRecipeSummary(
       id: json['id'] as int,
+      spoonacularId: json['spoonacular_id'] as int?,
       source: SavedRecipeSource.values.byName(json['source'] as String),
       title: json['title'] as String,
       servings: json['servings'] as int,
@@ -34,6 +36,7 @@ class SavedRecipeSummary extends RecipeSummary {
   }
 
   final int id;
+  final int? spoonacularId;
   final SavedRecipeSource source;
   final bool isDraft;
   final DateTime createdAt;
