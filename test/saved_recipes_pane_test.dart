@@ -91,6 +91,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(requests.where((query) => query['query'] == 'salad').length, 2);
+
+      tester.view.physicalSize = const Size(320, 1500);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      expect(requests.last.containsKey('query'), isFalse);
+
+      await tester.tap(find.byTooltip('Sort saved recipes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Title A–Z'));
+      await tester.pumpAndSettle();
+      expect(requests.last['sort'], 'title');
+      expect(tester.takeException(), isNull);
     },
   );
 }

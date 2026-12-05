@@ -119,13 +119,13 @@ class _SavedRecipeSectionState extends State<SavedRecipeSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: 12,
+          spacing: 8,
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               own ? 'My recipes' : 'From Spoonacular',
-              style: theme.textTheme.headlineSmall?.copyWith(
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -148,23 +148,23 @@ class _SavedRecipeSectionState extends State<SavedRecipeSection> {
               ),
           ],
         ),
-        if (own)
-          FilledButton(
-            onPressed: widget.onHeaderAction,
-            child: const Text('Create new recipe'),
-          )
-        else
+        if (widget.query.isEmpty)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
+            child: TextButton.icon(
               onPressed: widget.onHeaderAction,
-              child: const Text('Find more recipes →'),
+              icon: Icon(own ? Icons.add : Icons.arrow_forward, size: 18),
+              label: Text(own ? 'Create new recipe' : 'Find more recipes'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                textStyle: theme.textTheme.labelMedium,
+              ),
             ),
           ),
         if (result != null)
           for (final recipe in result.recipes)
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: 10),
               child: SavedRecipeCard(
                 recipe: recipe,
                 onView: () => widget.onView(recipe),
@@ -196,17 +196,20 @@ class _SavedRecipeSectionState extends State<SavedRecipeSection> {
             child: const Text('Try again'),
           ),
         ],
-        if (result != null && result.recipes.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Showing ${result.recipes.length} of ${result.count} recipes',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colors.onSurfaceVariant,
+        if (result != null &&
+            result.nextOffset != null &&
+            !_loading &&
+            _error == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: _loadMore,
+                child: const Text('Load more'),
+              ),
             ),
           ),
-          if (result.nextOffset != null && !_loading && _error == null)
-            TextButton(onPressed: _loadMore, child: const Text('Load more')),
-        ],
       ],
     );
   }

@@ -27,7 +27,6 @@ class SavedRecipeCard extends StatelessWidget {
     final date = MaterialLocalizations.of(context)
         .formatShortDate(recipe.createdAt.toLocal());
     final metadata = [
-      '${own ? 'Created' : 'Saved'} $date',
       ?(time == null ? null : '$time min'),
       '${recipe.servings} ${recipe.servings == 1 ? 'serving' : 'servings'}',
       ?(calories == null
@@ -35,57 +34,41 @@ class SavedRecipeCard extends StatelessWidget {
           : '${calories.amount.round()} ${calories.unit} per serving'),
       ?(score == null ? null : 'Health score ${score.round()}/100'),
     ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(color: colors.outline),
-        borderRadius: BorderRadius.circular(14),
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+      height: 1.45,
+    );
+    final label = theme.textTheme.labelMedium;
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.outline),
+        borderRadius: BorderRadius.circular(16),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              recipe.title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              metadata.join(' · '),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final label in [
-                  if (recipe.isDraft) 'Draft',
-                  ...recipe.diets,
-                  if (recipe.diets.isEmpty && !recipe.isDraft) 'No diet labels',
-                ])
-                  Chip(
-                    label: Text(label, style: theme.textTheme.labelSmall),
-                    backgroundColor: theme.scaffoldBackgroundColor,
-                    shape: const StadiumBorder(),
-                    side: BorderSide(color: colors.outline),
-                    visualDensity: VisualDensity.compact,
+                Expanded(
+                  child: Text(
+                    recipe.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
                   ),
-              ],
-            ),
-            if (!own)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    width: 32,
-                    height: 32,
+                ),
+                if (!own) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 28,
+                    height: 28,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: colors.primary,
@@ -96,30 +79,85 @@ class SavedRecipeCard extends StatelessWidget {
                       semanticsLabel: 'Bookmarked',
                     ),
                   ),
-                ),
-              ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (own && onEdit != null) ...[
-                  Expanded(
-                    child: FilledButton.tonal(
-                      onPressed: onEdit,
-                      child: const Text('Edit'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
                 ],
-                Expanded(
-                  child: FilledButton.tonal(
-                    onPressed: onView,
-                    child: const Text('View'),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text('${own ? 'Created' : 'Saved'} $date', style: muted),
+            Wrap(
+              spacing: 10,
+              runSpacing: 2,
+              children: [
+                for (final value in metadata) Text(value, style: muted),
+              ],
+            ),
+            if (recipe.isDraft || recipe.diets.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (recipe.isDraft)
+                    _RecipeTag(
+                      text: 'Draft',
+                      background: colors.secondaryContainer,
+                    ),
+                  for (final diet in recipe.diets)
+                    _RecipeTag(
+                      text: diet.isEmpty
+                          ? diet
+                          : '${diet[0].toUpperCase()}${diet.substring(1)}',
+                      background: theme.scaffoldBackgroundColor,
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (own && onEdit != null)
+                  TextButton(
+                    onPressed: onEdit,
+                    style: TextButton.styleFrom(textStyle: label),
+                    child: const Text('Edit'),
                   ),
+                const SizedBox(width: 6),
+                FilledButton.tonal(
+                  onPressed: onView,
+                  style: FilledButton.styleFrom(
+                    textStyle: label,
+                    minimumSize: const Size(84, 40),
+                  ),
+                  child: const Text('View'),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RecipeTag extends StatelessWidget {
+  const _RecipeTag({required this.text, required this.background});
+
+  final String text;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        border: Border.all(color: theme.colorScheme.outline),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        child: Text(text, style: theme.textTheme.labelSmall),
       ),
     );
   }

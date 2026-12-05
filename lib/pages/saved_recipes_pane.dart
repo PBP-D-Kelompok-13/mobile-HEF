@@ -37,6 +37,7 @@ enum _SavedSort {
 
 class _SavedRecipesPaneState extends State<SavedRecipesPane> {
   _SavedSort _sort = _SavedSort.newest;
+  final _search = TextEditingController();
   String _query = '';
   Timer? _debounce;
   int _refreshRevision = 0;
@@ -44,7 +45,96 @@ class _SavedRecipesPaneState extends State<SavedRecipesPane> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _updateQuery(String value) {
+    _debounce?.cancel();
+    setState(() {});
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _query = value.trim());
+    });
+  }
+
+  Widget _toolbar(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final search = TextField(
+      controller: _search,
+      maxLength: 120,
+      textInputAction: TextInputAction.search,
+      onChanged: _updateQuery,
+      onSubmitted: (value) {
+        _debounce?.cancel();
+        setState(() => _query = value.trim());
+      },
+      decoration: recipeEditorField(context, 'Search saved recipes').copyWith(
+        prefixIcon: const Icon(Icons.search, size: 18),
+        prefixIconColor: colors.primary,
+        suffixIcon: _search.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Clear search',
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () {
+                  _search.clear();
+                  _debounce?.cancel();
+                  setState(() => _query = '');
+                },
+              ),
+        filled: true,
+        fillColor: colors.surface,
+      ),
+    );
+    final sort = PopupMenuButton<_SavedSort>(
+      tooltip: 'Sort saved recipes',
+      initialValue: _sort,
+      onSelected: (value) => setState(() => _sort = value),
+      itemBuilder: (_) => [
+        for (final value in _SavedSort.values)
+          PopupMenuItem(value: value, child: Text(value.label)),
+      ],
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border.all(color: colors.outline),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_sort.label, style: theme.textTheme.labelMedium),
+              const SizedBox(width: 5),
+              const Icon(Icons.keyboard_arrow_down, size: 17),
+            ],
+          ),
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        if (constraints.maxWidth < 330) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              search,
+              const SizedBox(height: 8),
+              Align(alignment: AlignmentDirectional.centerEnd, child: sort),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: search),
+            const SizedBox(width: 8),
+            sort,
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -69,56 +159,13 @@ class _SavedRecipesPaneState extends State<SavedRecipesPane> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Saved recipes. Spoonacular estimates nutrition and health score. Dietary labels appear when available.',
+                'Find your Spoonacular bookmarks, drafts, and analyzed recipes.',
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
               RecipeTabs(current: RecipeTab.saved, onSelect: widget.onTab),
               const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      maxLength: 120,
-                      onChanged: (value) {
-                        _debounce?.cancel();
-                        _debounce = Timer(
-                          const Duration(milliseconds: 350),
-                          () {
-                            if (mounted) setState(() => _query = value.trim());
-                          },
-                        );
-                      },
-                      decoration:
-                          recipeEditorField(
-                            context,
-                            'Search saved recipes',
-                          ).copyWith(
-                            prefixIcon: const Icon(Icons.search, size: 18),
-                            prefixIconColor: theme.colorScheme.primary,
-                            filled: true,
-                            fillColor: theme.colorScheme.surface,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  DropdownButtonHideUnderline(
-                    child: DropdownButton<_SavedSort>(
-                      value: _sort,
-                      items: [
-                        for (final option in _SavedSort.values)
-                          DropdownMenuItem(
-                            value: option,
-                            child: Text(option.label),
-                          ),
-                      ],
-                      onChanged: (sort) {
-                        if (sort != null) setState(() => _sort = sort);
-                      },
-                    ),
-                  ),
-                ],
-              ),
+              _toolbar(context),
               const SizedBox(height: 24),
               for (final source in [
                 SavedRecipeSource.spoonacular,
