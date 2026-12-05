@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:hef_mobile/config.dart';
+import 'package:hef_mobile/models/recipe_discovery.dart';
 import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
 
@@ -278,6 +279,39 @@ class ApiClient {
     );
 
     _ensureSuccess(response);
+  }
+
+  Future<RecipeSearchResult> discoverRecipes({
+    required String token,
+    String query = '',
+    String? diet,
+    int? maxReadyTime,
+    String sort = 'popularity',
+    int offset = 0,
+  }) async {
+    final url = _uri('/api/v1/recipes/discover/').replace(
+      queryParameters: {
+        if (query.isNotEmpty) 'query': query,
+        if (diet != null) 'diet': diet,
+        if (maxReadyTime != null) 'max_ready_time': maxReadyTime.toString(),
+        'sort': sort,
+        if (offset > 0) 'offset': offset.toString(),
+      },
+    );
+    final response = await _client
+        .get(
+          url,
+          headers: {
+            'Authorization': 'Token $token',
+            'Accept': 'application/json',
+          },
+        )
+        .timeout(const Duration(seconds: 20));
+
+    _ensureSuccess(response);
+    final json =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    return RecipeSearchResult.fromJson(json);
   }
 
   void _ensureSuccess(http.Response response) {
