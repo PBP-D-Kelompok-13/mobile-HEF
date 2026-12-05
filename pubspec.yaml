@@ -69,6 +69,8 @@ flutter:
     - assets/images/
     - assets/images/recipe_discovery/
     - assets/images/recipe_result/
+    - assets/images/recipe_create/
+    - assets/images/recipe_saved/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
