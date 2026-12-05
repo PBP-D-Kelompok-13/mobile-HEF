@@ -40,6 +40,12 @@ class _HomePageState extends State<HomePage> {
     return _profileFuture;
   }
 
+  Future<void> _openRecipeDiscover() async {
+    final loggedIn = await ensureLoggedIn(context);
+    if (!loggedIn || !mounted) return;
+    await Navigator.of(context).pushNamed(AppRoutes.recipeDiscover);
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthState>();
@@ -214,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                   'Submit your recipe and analyze its overall nutritional '
                   'value and sustainability.',
               accentColor: accents.green,
-              onTap: () {},
+              onTap: _openRecipeDiscover,
             ),
 
             const SizedBox(height: 16),
@@ -253,7 +259,7 @@ class _HomePageState extends State<HomePage> {
                 _BottomNavItem(
                   icon: Icons.menu_book,
                   label: 'Recipes',
-                  onTap: () {},
+                  onTap: _openRecipeDiscover,
                 ),
                 _BottomNavItem(
                   icon: Icons.inventory_2_outlined,
