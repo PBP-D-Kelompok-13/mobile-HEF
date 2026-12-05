@@ -1,250 +1,153 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hef_mobile/pages/home_page.dart';
+import 'package:hef_mobile/pages/login_page.dart';
+import 'package:hef_mobile/pages/profile_page.dart';
+import 'package:hef_mobile/pages/register_page.dart';
+import 'package:hef_mobile/pages/reactivate_page.dart';
+import 'package:hef_mobile/pages/change_password_page.dart';
+import 'package:hef_mobile/routes.dart';
+import 'package:hef_mobile/services/api_client.dart';
+import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/theme/hef_accent_colors.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const HefMobileApp());
+  final apiClient = ApiClient();
+  runApp(HefMobileApp(apiClient: apiClient));
 }
 
-class HefMobileApp extends StatelessWidget {
-  const HefMobileApp({super.key});
+class HefMobileApp extends StatefulWidget {
+  const HefMobileApp({required this.apiClient, super.key});
+
+  final ApiClient apiClient;
+
+  @override
+  State<HefMobileApp> createState() => _HefMobileAppState();
+}
+
+class _HefMobileAppState extends State<HefMobileApp> {
+  ThemeMode _themeMode = ThemeMode.light;
 
   @override
   Widget build(BuildContext context) {
-    const forest = Color(0xFF245B43);
-    return MaterialApp(
-      title: 'HEF Mobile',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: forest,
-          primary: forest,
-          surface: const Color(0xFFF7F8F3),
+    return MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: widget.apiClient),
+        ChangeNotifierProvider<AuthState>(
+          create: (_) => AuthState(widget.apiClient),
         ),
-        scaffoldBackgroundColor: const Color(0xFFF7F8F3),
-        useMaterial3: true,
-      ),
-      home: const ModuleNavigation(),
-    );
-  }
-}
-
-class HefModule {
-  const HefModule({
-    required this.title,
-    required this.shortTitle,
-    required this.description,
-    required this.icon,
-    required this.accent,
-    required this.tagline,
-  });
-
-  final String title;
-  final String shortTitle;
-  final String description;
-  final IconData icon;
-  final Color accent;
-  final String tagline;
-}
-
-const modules = [
-  HefModule(
-    title: 'Pencarian Produk & Eco/Nutri-Score',
-    shortTitle: 'Produk',
-    description:
-        'Cari produk makanan atau pindai barcode untuk melihat informasi nutrisi dan dampak lingkungannya.',
-    icon: Icons.qr_code_scanner_rounded,
-    accent: Color(0xFF34785A),
-    tagline: 'Pilih lebih bijak, mulai dari labelnya.',
-  ),
-  HefModule(
-    title: 'Perbandingan Produk',
-    shortTitle: 'Bandingkan',
-    description:
-        'Bandingkan 2–3 produk berdasarkan Eco-Score dan Nutrition Score dalam satu tampilan.',
-    icon: Icons.compare_arrows_rounded,
-    accent: Color(0xFF587C4D),
-    tagline: 'Temukan pilihan yang paling sesuai untukmu.',
-  ),
-  HefModule(
-    title: 'Pencarian & Analisis Resep',
-    shortTitle: 'Resep',
-    description:
-        'Jelajahi ide resep dan lihat informasi nutrisi serta keberlanjutan setiap hidangan.',
-    icon: Icons.soup_kitchen_rounded,
-    accent: Color(0xFFC17A36),
-    tagline: 'Inspirasi hidangan baik untukmu dan bumi.',
-  ),
-  HefModule(
-    title: 'Inventaris Bahan Makanan',
-    shortTitle: 'Inventaris',
-    description:
-        'Catat bahan makanan di rumah dan pantau tanggal kedaluwarsa untuk membantu mengurangi food waste.',
-    icon: Icons.kitchen_rounded,
-    accent: Color(0xFF4F8290),
-    tagline: 'Kelola stok, kurangi makanan terbuang.',
-  ),
-  HefModule(
-    title: 'Login & Otentikasi Akun',
-    shortTitle: 'Akun',
-    description:
-        'Masuk atau buat akun HEF untuk menyimpan preferensi dan mengakses data pribadimu.',
-    icon: Icons.person_outline_rounded,
-    accent: Color(0xFF806A9D),
-    tagline: 'Satu akun untuk perjalanan hidup lebih sehat.',
-  ),
-];
-
-class ModuleNavigation extends StatefulWidget {
-  const ModuleNavigation({super.key});
-
-  @override
-  State<ModuleNavigation> createState() => _ModuleNavigationState();
-}
-
-class _ModuleNavigationState extends State<ModuleNavigation> {
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final module = modules[_selectedIndex];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.eco_rounded, size: 23),
-            SizedBox(width: 9),
-            Text('HEF Mobile', style: TextStyle(fontWeight: FontWeight.w700)),
-          ],
-        ),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      ),
-      body: SafeArea(
-        top: false,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          child: ModulePage(key: ValueKey(_selectedIndex), module: module),
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: [
-          for (final item in modules)
-            NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.icon),
-              label: item.shortTitle,
-            ),
-        ],
+      ],
+      child: MaterialApp(
+        title: "HEF Mobile",
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: _themeMode,
+        debugShowCheckedModeBanner: false,
+        initialRoute: AppRoutes.home,
+        routes: {
+          AppRoutes.home: (_) => HomePage(
+            themeMode: _themeMode,
+            onThemeModeChanged: _setThemeMode,
+          ),
+          AppRoutes.login: (_) => const LoginPage(),
+          AppRoutes.register: (_) => const RegisterPage(),
+          AppRoutes.reactivate: (_) => const ReactivatePage(),
+          AppRoutes.changePassword: (_) => const ChangePasswordPage(),
+          AppRoutes.profile: (_) => const ProfilePage(),
+        },
       ),
     );
   }
-}
 
-class ModulePage extends StatelessWidget {
-  const ModulePage({super.key, required this.module});
-
-  final HefModule module;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(26),
-            decoration: BoxDecoration(
-              color: module.accent,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(module.icon, color: Colors.white, size: 30),
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  module.title,
-                  style: textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  module.tagline,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 25),
-          Text('Tentang modul', style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          )),
-          const SizedBox(height: 10),
-          Text(
-            module.description,
-            style: textTheme.bodyLarge?.copyWith(
-              color: const Color(0xFF60675F),
-              height: 1.55,
-            ),
-          ),
-          const SizedBox(height: 25),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE8EBE3)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.construction_rounded, color: module.accent),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Modul dalam pengembangan',
-                        style: textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        'Fitur ${module.shortTitle.toLowerCase()} akan diimplementasikan di sini.',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF72786F),
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+  void _setThemeMode(ThemeMode mode) {
+    setState(() {
+      _themeMode = mode;
+    });
   }
 }
+
+// === APP COLOR THEMES ===
+final lightTheme = ThemeData(
+  useMaterial3: true,
+  fontFamily: 'SpaceGrotesk',
+  colorScheme:
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF32694A),
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: const Color(0xFF32694A),
+        secondary: const Color(0xFF477A52),
+        secondaryContainer: const Color(0xFFDDEBD4),
+        surface: const Color(0xFFFFFFFF),
+        onSurface: const Color(0xFF21352A),
+        onSurfaceVariant: const Color(0xFF617064),
+        outline: const Color(0xFFD9E2D6),
+      ),
+  scaffoldBackgroundColor: const Color(0xFFF7F7F0),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFFF7F7F0),
+    foregroundColor: Color(0xFF21352A),
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(
+      fontFamily: 'SpaceGrotesk',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      height: 28 / 20,
+      color: Color(0xFF21352A),
+    ),
+  ),
+  extensions: const [
+    HefAccentColors(
+      yellow: Color(0xFFFFD681),
+      blue: Color(0xFFBDF3FA),
+      green: Color(0xFFAAEB8C),
+      pink: Color(0xFFEBD4DE),
+      orange: Color(0xFFFF6B5E),
+    ),
+  ],
+);
+
+final darkTheme = ThemeData(
+  useMaterial3: true,
+  fontFamily: 'SpaceGrotesk',
+  colorScheme:
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF4AAB72),
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: const Color(0xFF4AAB72),
+        onPrimary: const Color(0xFF0F1A14),
+        secondary: const Color(0xFF73CD97),
+        secondaryContainer: const Color(0xFF31553F),
+        surface: const Color(0xFF17251D),
+        onSurface: const Color(0xFFEAF0EB),
+        onSurfaceVariant: const Color(0xFFA0ABA3),
+        outline: const Color(0xFF1B3226),
+      ),
+  scaffoldBackgroundColor: const Color(0xFF0F1A14),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFF0F1A14),
+    foregroundColor: Color(0xFFEAF0EB),
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(
+      fontFamily: 'SpaceGrotesk',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      height: 28 / 20,
+      color: Color(0xFFEAF0EB),
+    ),
+  ),
+  extensions: const [
+    HefAccentColors(
+      yellow: Color(0xFF3A2F19),
+      blue: Color(0xFF203D41),
+      green: Color(0xFF263C1B),
+      pink: Color(0xFF462535),
+      orange: Color(0xFFFF8A65),
+    ),
+  ],
+);

@@ -1,0 +1,289 @@
+import 'dart:convert';
+
+import 'package:hef_mobile/config.dart';
+import 'package:hef_mobile/models/user.dart';
+import 'package:http/http.dart' as http;
+
+/// Exception thrown when an API request returns a non-2xx status code.
+class ApiException implements Exception {
+  const ApiException(this.statusCode, this.message);
+
+  final int statusCode;
+  final String message;
+
+  String get userMessage {
+    if (statusCode == 401) return 'Your username or password is incorrect.';
+    if (statusCode == 403) return 'You do not have permission to do that.';
+    if (statusCode == 404) return 'The requested account could not be found.';
+    if (statusCode == 429) {
+      return 'Too many attempts. Please wait a moment and try again.';
+    }
+    if (statusCode >= 500) {
+      return 'Something went wrong on our server. Please try again later.';
+    }
+
+    try {
+      final decoded = jsonDecode(message);
+      final details = _formatDetails(decoded);
+      if (details.isNotEmpty) return details;
+    } catch (_) {
+      // Non-JSON responses use the status-based message below.
+    }
+
+    if (statusCode == 400 || statusCode == 422) {
+      return 'Please check the information you entered and try again.';
+    }
+    if (statusCode == 409) return 'That information is already in use.';
+    return 'The request could not be completed. Please try again.';
+  }
+
+  String _formatDetails(dynamic value) {
+    if (value is String) return _cleanDetail(value);
+    if (value is List) {
+      return value
+          .map(_formatDetails)
+          .where((detail) => detail.isNotEmpty)
+          .join('\n');
+    }
+    if (value is Map) {
+      final details = <String>[];
+      for (final entry in value.entries) {
+        final detail = _formatDetails(entry.value);
+        if (detail.isEmpty) continue;
+
+        final key = entry.key.toString();
+        if (key == 'detail' ||
+            key == 'message' ||
+            key == 'error' ||
+            key == 'non_field_errors') {
+          details.add(detail);
+        } else {
+          details.add('${_fieldLabel(key)}: $detail');
+        }
+      }
+      return details.join('\n');
+    }
+    return '';
+  }
+
+  String _cleanDetail(String detail) {
+    final cleaned = detail.trim();
+    if (cleaned.isEmpty ||
+        cleaned.startsWith('<') ||
+        cleaned.contains('{') ||
+        cleaned.contains('}')) {
+      return '';
+    }
+    if (cleaned.toLowerCase().contains(
+      'unable to log in with provided credentials',
+    )) {
+      return 'Username or password is incorrect.';
+    }
+    if (cleaned.toLowerCase().contains(
+      'authentication credentials were not provided',
+    )) {
+      return 'Please sign in to continue.';
+    }
+    return cleaned;
+  }
+
+  String _fieldLabel(String field) {
+    switch (field) {
+      case 'username':
+        return 'Username';
+      case 'email':
+        return 'Email';
+      case 'date_of_birth':
+        return 'Date of birth';
+      case 'password':
+        return 'Password';
+      case 'password2':
+        return 'Confirm password';
+      case 'old_password':
+        return 'Current password';
+      case 'new_password':
+        return 'New password';
+      case 'new_password2':
+        return 'Confirm new password';
+      default:
+        return field
+            .replaceAll('_', ' ')
+            .split(' ')
+            .map(
+              (part) => part.isEmpty
+                  ? part
+                  : '${part[0].toUpperCase()}${part.substring(1)}',
+            )
+            .join(' ');
+    }
+  }
+
+  @override
+  String toString() => userMessage;
+}
+
+class ApiClient {
+  ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
+    : _client = client ?? http.Client();
+
+  final http.Client _client;
+  final String baseUrl;
+
+  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+
+  Future<User> registerUser({
+    required String username,
+    required String email,
+    required String dateOfBirth,
+    required String password,
+    required String password2,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/register/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'email': email,
+        'date_of_birth': dateOfBirth,
+        'password': password,
+        'password2': password2,
+      }),
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return User.fromJson(decoded);
+  }
+
+  Future<String> obtainToken(String username, String password) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/token/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({'username': username, 'password': password}),
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    return decoded['token'] as String;
+  }
+
+  Future<void> logout({required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/logout/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> deleteAccount({required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/user/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> deactivateAccount({required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/user/deactivate/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<void> reactivateAccount({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/auth/reactivate/'),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({'email': email, 'password': password}),
+    );
+
+    _ensureSuccess(response);
+  }
+
+  Future<User> getUserProfile({required String token}) async {
+    final response = await _client.get(
+      _uri('/api/v1/user/'),
+      headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    return User.fromJson(decoded);
+  }
+
+  Future<User> updateUserProfile({
+    required String token,
+    required String username,
+    required String email,
+    required String dateOfBirth,
+  }) async {
+    final response = await _client.patch(
+      _uri('/api/v1/user/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'email': email,
+        'date_of_birth': dateOfBirth,
+      }),
+    );
+
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return User.fromJson(decoded);
+  }
+
+  Future<void> changePassword({
+    required String token,
+    required String oldPassword,
+    required String newPassword,
+    required String newPassword2,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/user/password/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'old_password': oldPassword,
+        'new_password': newPassword,
+        'new_password2': newPassword2,
+      }),
+    );
+
+    _ensureSuccess(response);
+  }
+
+  void _ensureSuccess(http.Response response) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return;
+    }
+    throw ApiException(response.statusCode, response.body);
+  }
+}
