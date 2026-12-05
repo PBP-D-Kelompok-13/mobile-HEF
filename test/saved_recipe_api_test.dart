@@ -52,4 +52,35 @@ void main() {
     expect(result.recipes.single.id, 17);
     expect(result.recipes.single.isDraft, isTrue);
   });
+  test(
+    'Saved detail uses the local ID and parses authored ingredient weights',
+    () async {
+      final api = ApiClient(
+        client: MockClient((request) async {
+          expect(request.url.path, '/api/v1/recipes/17/');
+          return http.Response(
+            jsonEncode({
+              'id': 17,
+              'source': 'own',
+              'title': 'Carrot Soup',
+              'servings': 2,
+              'is_draft': true,
+              'created_at': '2026-12-05T14:00:00+07:00',
+              'ingredient_items': [
+                {'name': 'Carrot', 'amount_g': '250.00'},
+              ],
+              'instructions': 'Chop.\nSimmer.',
+              'instruction_steps': ['Chop.', 'Simmer.'],
+            }),
+            200,
+          );
+        }),
+      );
+      final detail = await api.getSavedRecipe(token: 'session', id: 17);
+      expect(detail.recipe.id, 17);
+      expect(detail.instructions, 'Chop.\nSimmer.');
+      expect(detail.ingredients.single.amount, 250);
+      expect(detail.ingredients.single.unit, 'g');
+    },
+  );
 }

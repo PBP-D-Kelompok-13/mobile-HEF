@@ -1,6 +1,6 @@
 import 'package:hef_mobile/models/recipe_discovery.dart';
 
-class RecipeResult {
+class RecipeResult<R extends RecipeSummary> {
   const RecipeResult({
     required this.recipe,
     required this.description,
@@ -8,14 +8,16 @@ class RecipeResult {
     required this.steps,
     required this.caloricBreakdown,
     required this.sourceUrl,
+    this.instructions = '',
   });
 
-  factory RecipeResult.fromJson(Map<String, dynamic> json) {
+  factory RecipeResult.fromJson(Map<String, dynamic> json, R recipe) {
     final nutrition = json['nutrition'] as Map<String, dynamic>?;
     final breakdown = nutrition?['caloric_breakdown'] as Map<String, dynamic>?;
     final source = Uri.tryParse(json['source_url'] as String? ?? '');
     return RecipeResult(
-      recipe: DiscoveredRecipe.fromJson(json),
+      recipe: recipe,
+      instructions: json['instructions'] as String? ?? '',
       description: json['description'] as String? ?? '',
       ingredients: [
         for (final item in json['ingredient_items'] as List<dynamic>? ?? [])
@@ -41,7 +43,8 @@ class RecipeResult {
     );
   }
 
-  final DiscoveredRecipe recipe;
+  final R recipe;
+  final String instructions;
   final String description;
   final List<RecipeIngredient> ingredients;
   final List<String> steps;
@@ -55,11 +58,12 @@ class RecipeIngredient {
   factory RecipeIngredient.fromJson(Map<String, dynamic> json) {
     final name = (json['name'] as String? ?? '').trim();
     final original = (json['original'] as String? ?? '').trim();
-    final amount = json['amount'];
+    final grams = json['amount_g'];
+    final amount = grams ?? json['amount'];
     return RecipeIngredient(
       name: name.isNotEmpty ? name : original,
       amount: amount is num ? amount : num.tryParse(amount?.toString() ?? ''),
-      unit: json['unit'] as String?,
+      unit: grams != null ? 'g' : json['unit'] as String?,
     );
   }
 

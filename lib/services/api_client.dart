@@ -324,7 +324,19 @@ class ApiClient {
     return SavedRecipeResults.fromJson(json);
   }
 
-  Future<RecipeResult> getSpoonacularRecipe({
+  Future<RecipeResult<SavedRecipeSummary>> getSavedRecipe({
+    required String token,
+    required int id,
+  }) async {
+    final json = await _recipeRequest(
+      'GET',
+      _uri('/api/v1/recipes/$id/'),
+      token,
+    );
+    return RecipeResult.fromJson(json, SavedRecipeSummary.fromJson(json));
+  }
+
+  Future<RecipeResult<DiscoveredRecipe>> getSpoonacularRecipe({
     required String token,
     required int spoonacularId,
   }) async {
@@ -333,7 +345,7 @@ class ApiClient {
       _uri('/api/v1/recipes/spoonacular/$spoonacularId/'),
       token,
     );
-    return RecipeResult.fromJson(json);
+    return RecipeResult.fromJson(json, DiscoveredRecipe.fromJson(json));
   }
 
   Future<int> saveSpoonacularRecipe({

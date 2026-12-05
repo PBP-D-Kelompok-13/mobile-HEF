@@ -1,4 +1,5 @@
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hef_mobile/models/recipe_discovery.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
@@ -24,7 +25,7 @@ class RecipeResultPage extends StatefulWidget {
 }
 
 class _RecipeResultPageState extends State<RecipeResultPage> {
-  late Future<RecipeResult> _result;
+  late Future<RecipeResult<DiscoveredRecipe>> _result;
 
   @override
   void initState() {
@@ -32,7 +33,7 @@ class _RecipeResultPageState extends State<RecipeResultPage> {
     _result = _loadResult();
   }
 
-  Future<RecipeResult> _loadResult() async {
+  Future<RecipeResult<DiscoveredRecipe>> _loadResult() async {
     final revision = widget.bookmarks.revision;
     try {
       final result = await context.read<ApiClient>().getSpoonacularRecipe(
@@ -50,7 +51,7 @@ class _RecipeResultPageState extends State<RecipeResultPage> {
     }
   }
 
-  Future<void> _toggleBookmark(RecipeResult result) async {
+  Future<void> _toggleBookmark(RecipeResult<DiscoveredRecipe> result) async {
     try {
       await widget.bookmarks.toggle(result.recipe);
     } catch (error) {
@@ -86,7 +87,7 @@ class _RecipeResultPageState extends State<RecipeResultPage> {
       body: SafeArea(
         child: activeToken != widget.token
             ? const Center(child: Text('Sign in again to open this recipe.'))
-            : FutureBuilder<RecipeResult>(
+            : FutureBuilder<RecipeResult<DiscoveredRecipe>>(
                 future: _result,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {

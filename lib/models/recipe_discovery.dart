@@ -22,18 +22,45 @@ class RecipeSearchResult {
   final List<DiscoveredRecipe> recipes;
 }
 
-class DiscoveredRecipe {
-  const DiscoveredRecipe({
-    required this.spoonacularId,
+abstract class RecipeSummary {
+  const RecipeSummary({
     required this.title,
-    required this.category,
     required this.servings,
     required this.readyInMinutes,
     required this.healthScore,
     required this.diets,
     required this.imageUrl,
-    required this.savedId,
     required this.nutrients,
+  });
+
+  final String title;
+  final int servings;
+  final int? readyInMinutes;
+  final num? healthScore;
+  final List<String> diets;
+  final String? imageUrl;
+  final List<RecipeNutrient> nutrients;
+
+  RecipeNutrient? nutrient(String name) {
+    for (final nutrient in nutrients) {
+      if (nutrient.name.toLowerCase() == name.toLowerCase()) return nutrient;
+    }
+    return null;
+  }
+}
+
+class DiscoveredRecipe extends RecipeSummary {
+  const DiscoveredRecipe({
+    required this.spoonacularId,
+    required super.title,
+    required this.category,
+    required super.servings,
+    required super.readyInMinutes,
+    required super.healthScore,
+    required super.diets,
+    required super.imageUrl,
+    required this.savedId,
+    required super.nutrients,
   });
 
   factory DiscoveredRecipe.fromJson(Map<String, dynamic> json) {
@@ -52,22 +79,8 @@ class DiscoveredRecipe {
   }
 
   final int spoonacularId;
-  final String title;
   final String category;
-  final int servings;
-  final int? readyInMinutes;
-  final num? healthScore;
-  final List<String> diets;
-  final String? imageUrl;
   final int? savedId;
-  final List<RecipeNutrient> nutrients;
-
-  RecipeNutrient? nutrient(String name) {
-    for (final nutrient in nutrients) {
-      if (nutrient.name.toLowerCase() == name.toLowerCase()) return nutrient;
-    }
-    return null;
-  }
 }
 
 class RecipeNutrient {

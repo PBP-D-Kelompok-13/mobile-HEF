@@ -2,17 +2,17 @@ import 'package:hef_mobile/models/recipe_discovery.dart';
 
 enum SavedRecipeSource { own, spoonacular }
 
-class SavedRecipeSummary {
+class SavedRecipeSummary extends RecipeSummary {
   const SavedRecipeSummary({
     required this.id,
     required this.source,
-    required this.title,
-    required this.servings,
-    required this.readyInMinutes,
-    required this.healthScore,
-    required this.diets,
-    required this.nutrients,
-    required this.imageUrl,
+    required super.title,
+    required super.servings,
+    required super.readyInMinutes,
+    required super.healthScore,
+    required super.diets,
+    required super.nutrients,
+    required super.imageUrl,
     required this.isDraft,
     required this.createdAt,
   });
@@ -35,13 +35,6 @@ class SavedRecipeSummary {
 
   final int id;
   final SavedRecipeSource source;
-  final String title;
-  final int servings;
-  final int? readyInMinutes;
-  final num? healthScore;
-  final List<String> diets;
-  final List<RecipeNutrient> nutrients;
-  final String? imageUrl;
   final bool isDraft;
   final DateTime createdAt;
 }
