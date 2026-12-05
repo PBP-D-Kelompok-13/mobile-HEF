@@ -292,7 +292,7 @@ class ApiClient {
     final url = _uri('/api/v1/recipes/discover/').replace(
       queryParameters: {
         if (query.isNotEmpty) 'query': query,
-        if (diet != null) 'diet': diet,
+        'diet': ?diet,
         if (maxReadyTime != null) 'max_ready_time': maxReadyTime.toString(),
         'sort': sort,
         if (offset > 0) 'offset': offset.toString(),

@@ -5,4 +5,5 @@ class AppRoutes {
   static const reactivate = '/reactivate';
   static const changePassword = '/change-password';
   static const profile = '/profile';
+  static const recipeDiscover = '/recipes';
 }
