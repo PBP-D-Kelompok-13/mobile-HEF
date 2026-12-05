@@ -2,13 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
+import 'package:hef_mobile/models/recipe_result.dart';
+import 'package:hef_mobile/models/saved_recipe.dart';
+import 'package:hef_mobile/pages/recipe_author_pane.dart';
+import 'package:hef_mobile/pages/recipe_edit_page.dart';
 import 'package:hef_mobile/pages/recipe_result_page.dart';
+import 'package:hef_mobile/pages/saved_recipe_detail_page.dart';
+import 'package:hef_mobile/pages/saved_recipes_pane.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_guard.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/services/recipe_bookmarks.dart';
 import 'package:hef_mobile/widgets/recipe_discovery_card.dart';
+import 'package:hef_mobile/widgets/recipe_tabs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -44,8 +51,121 @@ class RecipeDiscoverPage extends StatelessWidget {
                   child: const Text('Sign in to explore recipes'),
                 ),
               )
-            : _DiscoverContent(key: ValueKey(token), token: token),
+            : _RecipeModuleBody(key: ValueKey(token), token: token),
       ),
+    );
+  }
+}
+
+class _RecipeModuleBody extends StatefulWidget {
+  const _RecipeModuleBody({super.key, required this.token});
+
+  final String token;
+
+  @override
+  State<_RecipeModuleBody> createState() => _RecipeModuleBodyState();
+}
+
+class _RecipeModuleBodyState extends State<_RecipeModuleBody> {
+  RecipeTab _tab = RecipeTab.discover;
+  final _visited = {RecipeTab.discover};
+  late final RecipeBookmarks _bookmarks;
+  int _savedRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _bookmarks = RecipeBookmarks(context.read<ApiClient>(), widget.token);
+  }
+
+  @override
+  void dispose() {
+    _bookmarks.dispose();
+    super.dispose();
+  }
+
+  void _select(RecipeTab tab) {
+    setState(() {
+      _tab = tab;
+      _visited.add(tab);
+      if (tab == RecipeTab.saved) _savedRevision++;
+    });
+  }
+
+  void _refreshSaved() {
+    if (mounted) setState(() => _savedRevision++);
+  }
+
+  void _onCreated(RecipeResult<SavedRecipeSummary> recipe) {
+    _select(RecipeTab.saved);
+    _viewSaved(recipe.recipe, initial: recipe);
+  }
+
+  Future<void> _viewSaved(
+    SavedRecipeSummary recipe, {
+    RecipeResult<SavedRecipeSummary>? initial,
+  }) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AppRoutes.recipeSavedDetail),
+        builder: (_) => SavedRecipeDetailPage(
+          token: widget.token,
+          id: recipe.id,
+          initial: initial,
+          onChanged: (_) => _refreshSaved(),
+          onDeleted: (recipe) {
+            if (!mounted) return;
+            if (recipe.spoonacularId case final id?) _bookmarks.markRemoved(id);
+            _refreshSaved();
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editSaved(SavedRecipeSummary recipe) async {
+    final result = await Navigator.of(context)
+        .push<RecipeResult<SavedRecipeSummary>>(
+          MaterialPageRoute<RecipeResult<SavedRecipeSummary>>(
+            settings: const RouteSettings(name: AppRoutes.recipeEdit),
+            builder: (_) => RecipeEditPage(token: widget.token, id: recipe.id),
+          ),
+        );
+    if (!mounted || result == null) return;
+    _refreshSaved();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Recipe updated.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IndexedStack(
+      index: _tab.index,
+      children: [
+        _DiscoverContent(
+          token: widget.token,
+          bookmarks: _bookmarks,
+          onTab: _select,
+        ),
+        if (_visited.contains(RecipeTab.create))
+          RecipeAuthorPane(
+            token: widget.token,
+            onSaved: _onCreated,
+            onTab: _select,
+          )
+        else
+          const SizedBox.shrink(),
+        if (_visited.contains(RecipeTab.saved))
+          SavedRecipesPane(
+            token: widget.token,
+            revision: _savedRevision,
+            onTab: _select,
+            onView: _viewSaved,
+            onEdit: _editSaved,
+          )
+        else
+          const SizedBox.shrink(),
+      ],
     );
   }
 }
@@ -72,9 +192,15 @@ enum _Sort {
 }
 
 class _DiscoverContent extends StatefulWidget {
-  const _DiscoverContent({super.key, required this.token});
+  const _DiscoverContent({
+    required this.token,
+    required this.bookmarks,
+    required this.onTab,
+  });
 
   final String token;
+  final RecipeBookmarks bookmarks;
+  final ValueChanged<RecipeTab> onTab;
 
   @override
   State<_DiscoverContent> createState() => _DiscoverContentState();
@@ -82,7 +208,7 @@ class _DiscoverContent extends StatefulWidget {
 
 class _DiscoverContentState extends State<_DiscoverContent> {
   final _search = TextEditingController();
-  late final RecipeBookmarks _bookmarks;
+  RecipeBookmarks get _bookmarks => widget.bookmarks;
   Timer? _debounce;
   int _requestVersion = 0;
   _Diet _diet = _Diet.all;
@@ -95,7 +221,6 @@ class _DiscoverContentState extends State<_DiscoverContent> {
   @override
   void initState() {
     super.initState();
-    _bookmarks = RecipeBookmarks(context.read<ApiClient>(), widget.token);
     unawaited(_fetch(_requestVersion));
   }
 
@@ -103,7 +228,6 @@ class _DiscoverContentState extends State<_DiscoverContent> {
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
-    _bookmarks.dispose();
     super.dispose();
   }
 
@@ -261,7 +385,10 @@ class _DiscoverContentState extends State<_DiscoverContent> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const _DiscoverTabs(),
+                      RecipeTabs(
+                        current: RecipeTab.discover,
+                        onSelect: widget.onTab,
+                      ),
                       const SizedBox(height: 24),
                       _searchField(context),
                       const SizedBox(height: 16),
@@ -526,51 +653,6 @@ class _DiscoverContentState extends State<_DiscoverContent> {
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-class _DiscoverTabs extends StatelessWidget {
-  const _DiscoverTabs();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: 16,
-      children: [
-        Semantics(
-          selected: true,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: colors.primary, width: 3),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 9),
-              child: Text(
-                'Discover',
-                style: TextStyle(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ),
-        for (final label in ['Create', 'Saved'])
-          Semantics(
-            enabled: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 9),
-              child: Text(
-                label,
-                style: TextStyle(color: colors.onSurfaceVariant),
-              ),
-            ),
-          ),
       ],
     );
   }

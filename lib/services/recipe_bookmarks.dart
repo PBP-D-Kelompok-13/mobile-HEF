@@ -57,6 +57,13 @@ class RecipeBookmarks extends ChangeNotifier {
     }
   }
 
+  void markRemoved(int spoonacularId) {
+    if (_disposed) return;
+    _savedIds[spoonacularId] = null;
+    _revision++;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _disposed = true;
