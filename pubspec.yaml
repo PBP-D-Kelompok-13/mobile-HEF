@@ -36,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   material_ui: ^1.11.1
   flutter_svg: ^2.5.1
+  url_launcher: ^6.3.3
   http: ^1.6.0
   provider: ^6.1.5+1
   json_annotation: ^4.12.0
@@ -67,6 +68,7 @@ flutter:
   assets: 
     - assets/images/
     - assets/images/recipe_discovery/
+    - assets/images/recipe_result/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
