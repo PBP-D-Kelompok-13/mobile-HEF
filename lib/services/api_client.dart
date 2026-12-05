@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:hef_mobile/config.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
+import 'package:hef_mobile/models/saved_recipe.dart';
 import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
 
@@ -301,6 +302,26 @@ class ApiClient {
     );
     final json = await _recipeRequest('GET', url, token);
     return RecipeSearchResult.fromJson(json);
+  }
+
+  Future<SavedRecipeResults> listSavedRecipes({
+    required String token,
+    required SavedRecipeSource source,
+    String query = '',
+    String sort = 'newest',
+    int offset = 0,
+  }) async {
+    final url = _uri('/api/v1/recipes/').replace(
+      queryParameters: {
+        'source': source.name,
+        'sort': sort,
+        'limit': '3',
+        if (query.isNotEmpty) 'query': query,
+        if (offset != 0) 'offset': offset.toString(),
+      },
+    );
+    final json = await _recipeRequest('GET', url, token);
+    return SavedRecipeResults.fromJson(json);
   }
 
   Future<RecipeResult> getSpoonacularRecipe({

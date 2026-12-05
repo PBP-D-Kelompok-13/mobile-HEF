@@ -37,8 +37,6 @@ class DiscoveredRecipe {
   });
 
   factory DiscoveredRecipe.fromJson(Map<String, dynamic> json) {
-    final nutrition = json['nutrition'] as Map<String, dynamic>?;
-    final entries = nutrition?['nutrients'] as List<dynamic>? ?? const [];
     return DiscoveredRecipe(
       spoonacularId: json['spoonacular_id'] as int,
       title: json['title'] as String,
@@ -49,14 +47,7 @@ class DiscoveredRecipe {
       diets: (json['diets'] as List<dynamic>).cast<String>(),
       imageUrl: json['image_url'] as String?,
       savedId: json['saved_id'] as int?,
-      nutrients: [
-        for (final entry in entries)
-          if (entry case {
-            'name': final String name,
-            'amount': final num amount,
-          })
-            RecipeNutrient(name, amount, (entry['unit'] as String?) ?? ''),
-      ],
+      nutrients: decodeRecipeNutrients(json),
     );
   }
 
@@ -85,4 +76,14 @@ class RecipeNutrient {
   final String name;
   final num amount;
   final String unit;
+}
+
+List<RecipeNutrient> decodeRecipeNutrients(Map<String, dynamic> json) {
+  final nutrition = json['nutrition'] as Map<String, dynamic>?;
+  final entries = nutrition?['nutrients'] as List<dynamic>? ?? const [];
+  return [
+    for (final entry in entries)
+      if (entry case {'name': final String name, 'amount': final num amount})
+        RecipeNutrient(name, amount, (entry['unit'] as String?) ?? ''),
+  ];
 }
