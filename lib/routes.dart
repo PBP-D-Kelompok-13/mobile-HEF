@@ -6,4 +6,5 @@ class AppRoutes {
   static const changePassword = '/change-password';
   static const profile = '/profile';
   static const recipeDiscover = '/recipes';
+  static const recipeResult = '/recipes/result';
 }

@@ -139,9 +139,10 @@ class RecipeResultView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(child: Text(ingredient.name)),
-                          if (ingredient.amount case final amount?) ...[
+                          if (_ingredientAmount(ingredient)
+                              case final amount?) ...[
                             const SizedBox(width: 12),
-                            Text(_quantity(amount, ingredient.unit)),
+                            Text(amount),
                           ],
                         ],
                       ),
@@ -456,5 +457,9 @@ TextStyle? _muted(BuildContext context) {
 String _value(num value) =>
     value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
 
-String _quantity(num amount, String? unit) =>
-    '${_value(amount)} ${unit ?? ''}'.trimRight();
+String? _ingredientAmount(RecipeIngredient ingredient) {
+  final unit = ingredient.unit?.trim() ?? '';
+  final amount = ingredient.amount;
+  if (amount != null) return '${_value(amount)} $unit'.trimRight();
+  return unit.isEmpty ? null : unit;
+}

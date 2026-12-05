@@ -46,6 +46,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Simmer the vegetables.'), 250);
     expect(find.text('Ingredients'), findsOneWidget);
     expect(find.text('200 g'), findsOneWidget);
+    expect(find.text('to taste'), findsOneWidget);
     expect(find.text('View original recipe →'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -71,7 +72,10 @@ final _result = RecipeResult(
     ],
   ),
   description: 'A hearty bowl of quinoa with vegetables and chickpeas.',
-  ingredients: const [RecipeIngredient(name: 'Quinoa', amount: 200, unit: 'g')],
+  ingredients: const [
+    RecipeIngredient(name: 'Quinoa', amount: 200, unit: 'g'),
+    RecipeIngredient(name: 'Salt and pepper', unit: 'to taste'),
+  ],
   steps: const ['Simmer the vegetables.'],
   caloricBreakdown: const [
     (label: 'Carbs', percent: 56),

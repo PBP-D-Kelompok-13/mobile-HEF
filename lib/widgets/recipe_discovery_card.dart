@@ -1,13 +1,25 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
+import 'package:hef_mobile/widgets/recipe_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
 const recipeDiscoverAssets = 'assets/images/recipe_discovery';
 
 class RecipeDiscoveryCard extends StatelessWidget {
-  const RecipeDiscoveryCard({super.key, required this.recipe});
+  const RecipeDiscoveryCard({
+    super.key,
+    required this.recipe,
+    required this.saved,
+    required this.bookmarkPending,
+    required this.onView,
+    required this.onBookmark,
+  });
 
   final DiscoveredRecipe recipe;
+  final bool saved;
+  final bool bookmarkPending;
+  final VoidCallback onView;
+  final VoidCallback onBookmark;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +52,12 @@ class RecipeDiscoveryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _RecipeCover(recipe: recipe),
+            _RecipeCover(
+              recipe: recipe,
+              saved: saved,
+              bookmarkPending: bookmarkPending,
+              onBookmark: onBookmark,
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
               child: Column(
@@ -112,7 +129,7 @@ class RecipeDiscoveryCard extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: () => _showPreview(context, metadata, score),
+                      onPressed: onView,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(45),
                         textStyle: const TextStyle(
@@ -132,98 +149,56 @@ class RecipeDiscoveryCard extends StatelessWidget {
       ),
     );
   }
-
-  Future<void> _showPreview(BuildContext context, String metadata, num? score) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                recipe.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              Text(metadata),
-              if (score != null) Text('Health score ${_number(score)}/100'),
-              if (recipe.diets.isNotEmpty)
-                Text(recipe.diets.map(_capitalize).join(' · ')),
-              if (recipe.nutrients.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  'Nutrition per serving',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final nutrient in recipe.nutrients)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text('${nutrient.name} · ${_quantity(nutrient)}'),
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _RecipeCover extends StatelessWidget {
-  const _RecipeCover({required this.recipe});
+  const _RecipeCover({
+    required this.recipe,
+    required this.saved,
+    required this.bookmarkPending,
+    required this.onBookmark,
+  });
 
   final DiscoveredRecipe recipe;
+  final bool saved;
+  final bool bookmarkPending;
+  final VoidCallback onBookmark;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final url = Uri.tryParse(recipe.imageUrl ?? '');
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: 212,
-        child: ColoredBox(
-          color: colors.secondaryContainer,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (url != null &&
-                  url.hasAuthority &&
-                  (url.scheme == 'https' || url.scheme == 'http'))
-                Image.network(
-                  url.toString(),
-                  fit: BoxFit.cover,
-                  webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-              PositionedDirectional(
-                start: 14,
-                top: 14,
-                child: _RecipePill(
-                  label: recipe.category,
-                  background: colors.surface,
-                  color: colors.primary,
-                ),
-              ),
-              PositionedDirectional(
-                end: 14,
-                top: 14,
-                child: SvgPicture.asset(
-                  '$recipeDiscoverAssets/${recipe.savedId == null ? 'bookmark' : 'bookmarked'}.svg',
-                  semanticsLabel: recipe.savedId == null
-                      ? 'Not saved'
-                      : 'Saved',
-                ),
-              ),
-            ],
+    return Stack(
+      children: [
+        RecipePhoto(imageUrl: recipe.imageUrl, height: 212, radius: 16),
+        PositionedDirectional(
+          start: 14,
+          top: 14,
+          child: _RecipePill(
+            label: recipe.category,
+            background: colors.surface,
+            color: colors.primary,
           ),
         ),
-      ),
+        PositionedDirectional(
+          end: 6,
+          top: 6,
+          child: IconButton(
+            tooltip: saved ? 'Remove bookmark' : 'Save recipe',
+            onPressed: bookmarkPending ? null : onBookmark,
+            icon: bookmarkPending
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: 'Updating bookmark',
+                    ),
+                  )
+                : SvgPicture.asset(
+                    '$recipeDiscoverAssets/${saved ? 'bookmarked' : 'bookmark'}.svg',
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }

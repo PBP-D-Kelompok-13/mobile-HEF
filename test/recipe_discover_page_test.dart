@@ -12,6 +12,81 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('Result and Discover share the current bookmark', (tester) async {
+    int? savedId;
+    final operations = <String>[];
+    final client = ApiClient(
+      client: MockClient((request) async {
+        final path = request.url.path;
+        operations.add('${request.method} $path');
+        switch (path) {
+          case '/api/v1/recipes/discover/':
+            return _page('Carrot soup', 3, savedId: savedId);
+          case '/api/v1/recipes/spoonacular/3/':
+            final response = _page('Carrot soup', 3, savedId: savedId);
+            final page = jsonDecode(response.body) as Map<String, dynamic>;
+            final summary =
+                (page['results'] as List<dynamic>).single
+                    as Map<String, dynamic>;
+            return http.Response(
+              jsonEncode({
+                ...summary,
+                'description': 'A warm carrot and ginger soup.',
+                'ingredient_items': [
+                  {'name': 'Carrot', 'amount': 200, 'unit': 'g'},
+                ],
+                'instruction_steps': ['Simmer.'],
+                'source_url': 'https://example.com/recipe',
+              }),
+              200,
+            );
+          case '/api/v1/recipes/spoonacular/3/save/':
+            savedId = 56;
+            return http.Response('{"id":56}', 201);
+          case '/api/v1/recipes/56/':
+            savedId = null;
+            return http.Response('', 204);
+          default:
+            return http.Response('{"detail":"Not found"}', 404);
+        }
+      }),
+    );
+    await _open(tester, client);
+
+    final view = find.widgetWithText(FilledButton, 'View recipe');
+    await tester.scrollUntilVisible(
+      view.hitTestable(),
+      200,
+      scrollable: _resultsScroll,
+    );
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    expect(find.text('About this recipe'), findsOneWidget);
+    expect(find.text('A warm carrot and ginger soup.'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save recipe'));
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(FilledButton, 'Remove bookmark'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Back to results'));
+    await tester.pumpAndSettle();
+    final remove = find.byTooltip('Remove bookmark');
+    await tester.ensureVisible(remove);
+    await tester.pumpAndSettle();
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Save recipe'), findsOneWidget);
+    expect(operations, [
+      'GET /api/v1/recipes/discover/',
+      'GET /api/v1/recipes/spoonacular/3/',
+      'POST /api/v1/recipes/spoonacular/3/save/',
+      'DELETE /api/v1/recipes/56/',
+    ]);
+  });
+
   testWidgets('Home Recipes opens Discover after sign-in', (tester) async {
     final client = ApiClient(
       client: MockClient((request) async {
@@ -171,28 +246,29 @@ Future<AuthState> _open(WidgetTester tester, ApiClient client) async {
   return auth;
 }
 
-http.Response _page(String title, int id, {int? next}) => http.Response(
-  jsonEncode({
-    'count': 2,
-    'next_offset': next,
-    'results': [
-      {
-        'spoonacular_id': id,
-        'title': title,
-        'category': 'Recipe',
-        'servings': 2,
-        'ready_in_minutes': 25,
-        'health_score': 75,
-        'diets': ['vegan'],
-        'image_url': null,
-        'saved_id': null,
-        'nutrition': {
-          'nutrients': [
-            {'name': 'Calories', 'amount': 250, 'unit': 'kcal'},
-          ],
-        },
-      },
-    ],
-  }),
-  200,
-);
+http.Response _page(String title, int id, {int? next, int? savedId}) =>
+    http.Response(
+      jsonEncode({
+        'count': 2,
+        'next_offset': next,
+        'results': [
+          {
+            'spoonacular_id': id,
+            'title': title,
+            'category': 'Recipe',
+            'servings': 2,
+            'ready_in_minutes': 25,
+            'health_score': 75,
+            'diets': ['vegan'],
+            'image_url': null,
+            'saved_id': savedId,
+            'nutrition': {
+              'nutrients': [
+                {'name': 'Calories', 'amount': 250, 'unit': 'kcal'},
+              ],
+            },
+          },
+        ],
+      }),
+      200,
+    );

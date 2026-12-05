@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
+import 'package:hef_mobile/pages/recipe_result_page.dart';
+import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_guard.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/services/recipe_bookmarks.dart';
 import 'package:hef_mobile/widgets/recipe_discovery_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -79,6 +82,7 @@ class _DiscoverContent extends StatefulWidget {
 
 class _DiscoverContentState extends State<_DiscoverContent> {
   final _search = TextEditingController();
+  late final RecipeBookmarks _bookmarks;
   Timer? _debounce;
   int _requestVersion = 0;
   _Diet _diet = _Diet.all;
@@ -91,6 +95,7 @@ class _DiscoverContentState extends State<_DiscoverContent> {
   @override
   void initState() {
     super.initState();
+    _bookmarks = RecipeBookmarks(context.read<ApiClient>(), widget.token);
     unawaited(_fetch(_requestVersion));
   }
 
@@ -98,6 +103,7 @@ class _DiscoverContentState extends State<_DiscoverContent> {
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
+    _bookmarks.dispose();
     super.dispose();
   }
 
@@ -135,6 +141,7 @@ class _DiscoverContentState extends State<_DiscoverContent> {
     RecipeSearchResult? previous,
     int offset = 0,
   }) async {
+    final bookmarkRevision = _bookmarks.revision;
     try {
       final result = await context.read<ApiClient>().discoverRecipes(
         token: widget.token,
@@ -145,6 +152,7 @@ class _DiscoverContentState extends State<_DiscoverContent> {
         offset: offset,
       );
       if (!mounted || version != _requestVersion) return;
+      _bookmarks.synchronize(result.recipes, bookmarkRevision);
       setState(() {
         if (previous == null) {
           _result = result;
@@ -178,6 +186,35 @@ class _DiscoverContentState extends State<_DiscoverContent> {
       _showError(
         'Could not load recipes. Check your connection and try again.',
       );
+    }
+  }
+
+  Future<void> _openResult(DiscoveredRecipe recipe) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AppRoutes.recipeResult),
+        builder: (_) => RecipeResultPage(
+          spoonacularId: recipe.spoonacularId,
+          token: widget.token,
+          bookmarks: _bookmarks,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleBookmark(DiscoveredRecipe recipe) async {
+    try {
+      await _bookmarks.toggle(recipe);
+    } catch (error) {
+      if (!mounted) return;
+      final auth = context.read<AuthState>();
+      if (error is ApiException &&
+          error.statusCode == 401 &&
+          auth.token == widget.token) {
+        auth.clearSession();
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(recipeBookmarkError(error))));
     }
   }
 
@@ -243,9 +280,18 @@ class _DiscoverContentState extends State<_DiscoverContent> {
                     itemCount: result.recipes.length,
                     itemBuilder: (_, index) {
                       final recipe = result.recipes[index];
-                      return RecipeDiscoveryCard(
+                      return ListenableBuilder(
                         key: ValueKey(recipe.spoonacularId),
-                        recipe: recipe,
+                        listenable: _bookmarks,
+                        builder: (_, _) => RecipeDiscoveryCard(
+                          recipe: recipe,
+                          saved: _bookmarks.savedIdFor(recipe) != null,
+                          bookmarkPending: _bookmarks.isPending(
+                            recipe.spoonacularId,
+                          ),
+                          onView: () => _openResult(recipe),
+                          onBookmark: () => _toggleBookmark(recipe),
+                        ),
                       );
                     },
                     separatorBuilder: (_, _) => const SizedBox(height: 24),
