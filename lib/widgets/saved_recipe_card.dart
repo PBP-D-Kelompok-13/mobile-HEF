@@ -1,8 +1,5 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hef_mobile/models/saved_recipe.dart';
 import 'package:material_ui/material_ui.dart';
-
-const recipeSavedAssets = 'assets/images/recipe_saved';
 
 class SavedRecipeCard extends StatelessWidget {
   const SavedRecipeCard({
@@ -51,36 +48,13 @@ class SavedRecipeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    recipe.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w700,
-                      height: 1.3,
-                    ),
-                  ),
-                ),
-                if (!own) ...[
-                  const SizedBox(width: 10),
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SvgPicture.asset(
-                      '$recipeSavedAssets/bookmark.svg',
-                      semanticsLabel: 'Bookmarked',
-                    ),
-                  ),
-                ],
-              ],
+            Text(
+              recipe.title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
             ),
             const SizedBox(height: 6),
             Text('${own ? 'Created' : 'Saved'} $date', style: muted),
