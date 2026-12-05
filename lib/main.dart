@@ -56,6 +56,7 @@ class _HefMobileAppState extends State<HefMobileApp> {
           AppRoutes.changePassword: (_) => const ChangePasswordPage(),
           AppRoutes.profile: (_) => const ProfilePage(),
           AppRoutes.recipeDiscover: (_) => const RecipeDiscoverPage(),
+          AppRoutes.recipeSaved: (_) => const RecipeDiscoverPage.saved(),
         },
       ),
     );

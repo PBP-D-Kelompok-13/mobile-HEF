@@ -20,7 +20,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class RecipeDiscoverPage extends StatelessWidget {
-  const RecipeDiscoverPage({super.key});
+  const RecipeDiscoverPage({super.key}) : initialTab = RecipeTab.discover;
+  const RecipeDiscoverPage.saved({super.key}) : initialTab = RecipeTab.saved;
+
+  final RecipeTab initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -51,24 +54,33 @@ class RecipeDiscoverPage extends StatelessWidget {
                   child: const Text('Sign in to explore recipes'),
                 ),
               )
-            : _RecipeModuleBody(key: ValueKey(token), token: token),
+            : _RecipeModuleBody(
+                key: ValueKey(token),
+                token: token,
+                initialTab: initialTab,
+              ),
       ),
     );
   }
 }
 
 class _RecipeModuleBody extends StatefulWidget {
-  const _RecipeModuleBody({super.key, required this.token});
+  const _RecipeModuleBody({
+    super.key,
+    required this.token,
+    required this.initialTab,
+  });
 
   final String token;
+  final RecipeTab initialTab;
 
   @override
   State<_RecipeModuleBody> createState() => _RecipeModuleBodyState();
 }
 
 class _RecipeModuleBodyState extends State<_RecipeModuleBody> {
-  RecipeTab _tab = RecipeTab.discover;
-  final _visited = {RecipeTab.discover};
+  late RecipeTab _tab = widget.initialTab;
+  late final _visited = {widget.initialTab};
   late final RecipeBookmarks _bookmarks;
   int _savedRevision = 0;
 
@@ -142,11 +154,14 @@ class _RecipeModuleBodyState extends State<_RecipeModuleBody> {
     return IndexedStack(
       index: _tab.index,
       children: [
-        _DiscoverContent(
-          token: widget.token,
-          bookmarks: _bookmarks,
-          onTab: _select,
-        ),
+        if (_visited.contains(RecipeTab.discover))
+          _DiscoverContent(
+            token: widget.token,
+            bookmarks: _bookmarks,
+            onTab: _select,
+          )
+        else
+          const SizedBox.shrink(),
         if (_visited.contains(RecipeTab.create))
           RecipeAuthorPane(
             token: widget.token,

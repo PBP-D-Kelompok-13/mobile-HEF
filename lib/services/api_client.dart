@@ -310,16 +310,17 @@ class ApiClient {
 
   Future<SavedRecipeResults> listSavedRecipes({
     required String token,
-    required SavedRecipeSource source,
+    SavedRecipeSource? source,
     String query = '',
     String sort = 'newest',
     int offset = 0,
+    int limit = 3,
   }) async {
     final url = _uri('/api/v1/recipes/').replace(
       queryParameters: {
-        'source': source.name,
+        'source': ?source?.name,
         'sort': sort,
-        'limit': '3',
+        'limit': limit.toString(),
         if (query.isNotEmpty) 'query': query,
         if (offset != 0) 'offset': offset.toString(),
       },
