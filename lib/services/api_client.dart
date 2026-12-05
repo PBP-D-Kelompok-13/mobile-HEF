@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hef_mobile/config.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
+import 'package:hef_mobile/models/recipe_result.dart';
 import 'package:hef_mobile/models/user.dart';
 import 'package:http/http.dart' as http;
 
@@ -298,20 +299,58 @@ class ApiClient {
         if (offset > 0) 'offset': offset.toString(),
       },
     );
-    final response = await _client
-        .get(
-          url,
-          headers: {
-            'Authorization': 'Token $token',
-            'Accept': 'application/json',
-          },
-        )
-        .timeout(const Duration(seconds: 20));
-
-    _ensureSuccess(response);
-    final json =
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    final json = await _recipeRequest('GET', url, token);
     return RecipeSearchResult.fromJson(json);
+  }
+
+  Future<RecipeResult> getSpoonacularRecipe({
+    required String token,
+    required int spoonacularId,
+  }) async {
+    final json = await _recipeRequest(
+      'GET',
+      _uri('/api/v1/recipes/spoonacular/$spoonacularId/'),
+      token,
+    );
+    return RecipeResult.fromJson(json);
+  }
+
+  Future<int> saveSpoonacularRecipe({
+    required String token,
+    required int spoonacularId,
+  }) async {
+    final json = await _recipeRequest(
+      'POST',
+      _uri('/api/v1/recipes/spoonacular/$spoonacularId/save/'),
+      token,
+    );
+    return json['id'] as int;
+  }
+
+  Future<void> removeRecipeBookmark({
+    required String token,
+    required int savedId,
+  }) async {
+    await _recipeRequest('DELETE', _uri('/api/v1/recipes/$savedId/'), token);
+  }
+
+  Future<Map<String, dynamic>> _recipeRequest(
+    String method,
+    Uri url,
+    String token,
+  ) async {
+    final request = http.Request(method, url)
+      ..headers.addAll({
+        'Authorization': 'Token $token',
+        'Accept': 'application/json',
+      });
+    final response = await _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 20));
+    _ensureSuccess(response);
+    if (response.statusCode == 204) return const {};
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
   void _ensureSuccess(http.Response response) {
