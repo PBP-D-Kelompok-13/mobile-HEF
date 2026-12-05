@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:hef_mobile/config.dart';
+import 'package:hef_mobile/models/recipe_author_input.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
 import 'package:hef_mobile/models/saved_recipe.dart';
@@ -324,6 +325,21 @@ class ApiClient {
     return SavedRecipeResults.fromJson(json);
   }
 
+  Future<RecipeResult<SavedRecipeSummary>> saveAuthoredRecipe({
+    required String token,
+    required RecipeAuthorInput input,
+    required bool analyze,
+    int? id,
+  }) async {
+    final json = await _recipeRequest(
+      id == null ? 'POST' : 'PATCH',
+      _uri(id == null ? '/api/v1/recipes/' : '/api/v1/recipes/$id/'),
+      token,
+      body: input.toJson(analyze: analyze),
+    );
+    return RecipeResult.fromJson(json, SavedRecipeSummary.fromJson(json));
+  }
+
   Future<RecipeResult<SavedRecipeSummary>> getSavedRecipe({
     required String token,
     required int id,
@@ -370,13 +386,18 @@ class ApiClient {
   Future<Map<String, dynamic>> _recipeRequest(
     String method,
     Uri url,
-    String token,
-  ) async {
+    String token, {
+    Map<String, Object>? body,
+  }) async {
     final request = http.Request(method, url)
       ..headers.addAll({
         'Authorization': 'Token $token',
         'Accept': 'application/json',
       });
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
     final response = await _client
         .send(request)
         .then(http.Response.fromStream)
