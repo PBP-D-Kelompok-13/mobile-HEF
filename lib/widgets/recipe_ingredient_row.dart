@@ -74,7 +74,12 @@ class RecipeIngredientRow extends StatelessWidget {
             controller: fields.weight,
             onChanged: (_) => onChange(),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: recipeEditorField(context, 'e.g. 100'),
+            decoration: recipeEditorField(context, 'e.g. 100').copyWith(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 12,
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -82,15 +87,15 @@ class RecipeIngredientRow extends StatelessWidget {
           onPressed: onRemove,
           tooltip: 'Remove ingredient',
           style: IconButton.styleFrom(
-            side: BorderSide(color: colors.outline),
             minimumSize: const Size.square(44),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           icon: SvgPicture.asset(
             '$recipeCreateAssets/remove-ingredient.svg',
-            colorFilter: ColorFilter.mode(
-              colors.onSurfaceVariant,
-              BlendMode.srcIn,
-            ),
+            colorFilter: colors.brightness == Brightness.dark
+                ? ColorFilter.mode(colors.onSurfaceVariant, BlendMode.srcIn)
+                : null,
           ),
         ),
       ],

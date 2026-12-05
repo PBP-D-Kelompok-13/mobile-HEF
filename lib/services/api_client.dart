@@ -325,6 +325,21 @@ class ApiClient {
     return SavedRecipeResults.fromJson(json);
   }
 
+  Future<List<String>> suggestRecipeIngredients({
+    required String token,
+    required String query,
+  }) async {
+    final term = String.fromCharCodes(query.trim().runes.take(80));
+    if (term.runes.length < 2) return const [];
+    final url = _uri('/api/v1/recipes/ingredient-suggestions/')
+        .replace(queryParameters: {'query': term});
+    final json = await _recipeRequest('GET', url, token);
+    return [
+      for (final item in json['results'] as List<dynamic>)
+        if (item case {'name': final String name}) name,
+    ];
+  }
+
   Future<RecipeResult<SavedRecipeSummary>> saveAuthoredRecipe({
     required String token,
     required RecipeAuthorInput input,

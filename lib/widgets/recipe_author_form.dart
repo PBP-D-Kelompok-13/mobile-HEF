@@ -249,8 +249,14 @@ class _RecipeAuthorFormState extends State<RecipeAuthorForm> {
                 children: [
                   const Expanded(flex: 12, child: Text('Ingredient')),
                   const SizedBox(width: 8),
-                  const Expanded(flex: 5, child: Text('Amount (g)')),
-                  const SizedBox(width: 56),
+                  Expanded(
+                    flex: 5,
+                    child: Text(
+                      'Amount (g)',
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 52),
                 ],
               ),
               for (final ingredient in _ingredients)
@@ -293,19 +299,38 @@ class _RecipeAuthorFormState extends State<RecipeAuthorForm> {
                 child: Text(message, style: TextStyle(color: colors.error)),
               ),
             ),
-          FilledButton(
-            onPressed: _submitting ? null : () => _submit(analyze: true),
-            child: Text(_submitting ? 'Saving…' : 'Analyze recipe'),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.tonal(
-            onPressed: _submitting ? null : () => _submit(analyze: false),
-            child: const Text('Save as draft'),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.tonal(
-            onPressed: _submitting ? null : _clear,
-            child: const Text('Clear form'),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.outline),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    onPressed: _submitting
+                        ? null
+                        : () => _submit(analyze: true),
+                    child: Text(_submitting ? 'Saving…' : 'Analyze recipe'),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.tonal(
+                    onPressed: _submitting
+                        ? null
+                        : () => _submit(analyze: false),
+                    child: const Text('Save as draft'),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.tonal(
+                    onPressed: _submitting ? null : _clear,
+                    child: const Text('Clear form'),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

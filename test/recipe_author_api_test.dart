@@ -83,4 +83,31 @@ void main() {
       expect(RecipeIngredientInput.isValidWeight('0'), isFalse);
     },
   );
+  test(
+    'Ingredient suggestions avoid short queries and send the account token',
+    () async {
+      var requests = 0;
+      final api = ApiClient(
+        client: MockClient((request) async {
+          requests++;
+          expect(request.url.path, '/api/v1/recipes/ingredient-suggestions/');
+          expect(request.url.queryParameters['query'], 'café');
+          expect(request.headers['Authorization'], 'Token session');
+          return http.Response.bytes(
+            utf8.encode('{"results":[{"name":"Café powder"}]}'),
+            200,
+          );
+        }),
+      );
+      expect(
+        await api.suggestRecipeIngredients(token: 'session', query: ' x '),
+        isEmpty,
+      );
+      expect(
+        await api.suggestRecipeIngredients(token: 'session', query: ' café '),
+        ['Café powder'],
+      );
+      expect(requests, 1);
+    },
+  );
 }
