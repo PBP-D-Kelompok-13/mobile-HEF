@@ -12,6 +12,7 @@ class RecipeAuthorForm extends StatefulWidget {
     this.initial,
     this.photo,
     this.onClearPhoto,
+    this.preparingPhoto = false,
     this.suggestions,
     required this.onSubmit,
   });
@@ -19,6 +20,7 @@ class RecipeAuthorForm extends StatefulWidget {
   final RecipeResult<SavedRecipeSummary>? initial;
   final Widget? photo;
   final VoidCallback? onClearPhoto;
+  final bool preparingPhoto;
   final Future<Iterable<String>> Function(String)? suggestions;
   final Future<void> Function(RecipeAuthorInput input, bool analyze) onSubmit;
 
@@ -116,7 +118,11 @@ class _RecipeAuthorFormState extends State<RecipeAuthorForm> {
   }
 
   Future<void> _submit({required bool analyze}) async {
-    if (_submitting || !(_form.currentState?.validate() ?? false)) return;
+    if (_submitting ||
+        widget.preparingPhoto ||
+        !(_form.currentState?.validate() ?? false)) {
+      return;
+    }
     final includeIngredients = widget.initial == null || _ingredientsChanged;
     final items = <RecipeIngredientInput>[];
     if (includeIngredients) {
@@ -311,21 +317,23 @@ class _RecipeAuthorFormState extends State<RecipeAuthorForm> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   FilledButton(
-                    onPressed: _submitting
+                    onPressed: (_submitting || widget.preparingPhoto)
                         ? null
                         : () => _submit(analyze: true),
                     child: Text(_submitting ? 'Saving…' : 'Analyze recipe'),
                   ),
                   const SizedBox(height: 8),
                   FilledButton.tonal(
-                    onPressed: _submitting
+                    onPressed: (_submitting || widget.preparingPhoto)
                         ? null
                         : () => _submit(analyze: false),
                     child: const Text('Save as draft'),
                   ),
                   const SizedBox(height: 8),
                   FilledButton.tonal(
-                    onPressed: _submitting ? null : _clear,
+                    onPressed: (_submitting || widget.preparingPhoto)
+                        ? null
+                        : _clear,
                     child: const Text('Clear form'),
                   ),
                 ],

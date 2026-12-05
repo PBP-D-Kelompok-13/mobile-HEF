@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hef_mobile/models/recipe_author_input.dart';
 import 'package:hef_mobile/models/recipe_photo_upload.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
@@ -33,6 +35,7 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
   int _formRevision = 0;
   RecipePhotoUpload? _photo;
   bool _removePhoto = false;
+  bool _preparingPhoto = false;
 
   void _clearPhoto() {
     setState(() {
@@ -67,10 +70,16 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
       throw _RecipeAuthorFailure(switch (error.statusCode) {
         401 => 'Sign in again to save your recipe.',
         404 => 'This recipe is no longer available.',
+        413 =>
+          'The server rejected the photo size. Choose a smaller JPG or PNG.',
         409 => 'This recipe changed. Reopen it before editing again.',
         502 => 'Spoonacular is unavailable. Try again or save as a draft.',
         _ => error.userMessage,
       });
+    } on TimeoutException {
+      throw const _RecipeAuthorFailure(
+        'Saving took too long. Check Saved before you retry.',
+      );
     } catch (_) {
       throw const _RecipeAuthorFailure(
         'Could not save your recipe. Check your connection and try again.',
@@ -122,6 +131,7 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
               initial: widget.initial,
               onSubmit: _submit,
               onClearPhoto: _clearPhoto,
+              preparingPhoto: _preparingPhoto,
               photo: RecipePhotoPicker(
                 selected: _photo,
                 storedPreview:
@@ -137,6 +147,8 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
                   _removePhoto = false;
                 }),
                 onRemove: _clearPhoto,
+                onPreparingChanged: (busy) =>
+                    setState(() => _preparingPhoto = busy),
               ),
               suggestions: _suggestions,
             ),

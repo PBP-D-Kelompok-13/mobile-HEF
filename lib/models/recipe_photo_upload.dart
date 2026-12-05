@@ -1,16 +1,26 @@
 import 'dart:typed_data';
 
 class RecipePhotoUpload {
-  const RecipePhotoUpload._(this.bytes, this.fileName, this.subtype);
+  const RecipePhotoUpload._(
+    this.bytes,
+    this.fileName,
+    this.subtype,
+    this.displayName,
+  );
 
   static const maxBytes = 10 * 1024 * 1024;
 
-  factory RecipePhotoUpload.fromBytes(Uint8List bytes) {
+  factory RecipePhotoUpload.fromBytes(Uint8List bytes, {String? displayName}) {
     if (bytes.isEmpty || bytes.length > maxBytes) {
       throw const FormatException('Choose a JPG or PNG up to 10 MB.');
     }
     if (_startsWith(bytes, const [0xff, 0xd8, 0xff])) {
-      return RecipePhotoUpload._(bytes, 'recipe.jpg', 'jpeg');
+      return RecipePhotoUpload._(
+        bytes,
+        'recipe.jpg',
+        'jpeg',
+        displayName ?? 'recipe.jpg',
+      );
     }
     if (_startsWith(bytes, const [
       0x89,
@@ -22,7 +32,12 @@ class RecipePhotoUpload {
       0x1a,
       0x0a,
     ])) {
-      return RecipePhotoUpload._(bytes, 'recipe.png', 'png');
+      return RecipePhotoUpload._(
+        bytes,
+        'recipe.png',
+        'png',
+        displayName ?? 'recipe.png',
+      );
     }
     throw const FormatException('Choose a valid JPG or PNG.');
   }
@@ -30,6 +45,7 @@ class RecipePhotoUpload {
   final Uint8List bytes;
   final String fileName;
   final String subtype;
+  final String displayName;
 
   static bool _startsWith(Uint8List bytes, List<int> signature) {
     if (bytes.length < signature.length) return false;

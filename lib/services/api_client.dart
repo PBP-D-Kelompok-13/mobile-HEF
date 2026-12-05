@@ -374,7 +374,13 @@ class ApiClient {
           contentType: MediaType('image', photo.subtype),
         ),
       );
-      json = _recipeJson(await _sendRecipeRequest(request, token));
+      json = _recipeJson(
+        await _sendRecipeRequest(
+          request,
+          token,
+          timeout: const Duration(seconds: 45),
+        ),
+      );
     }
     return RecipeResult.fromJson(json, SavedRecipeSummary.fromJson(json));
   }
@@ -454,8 +460,9 @@ class ApiClient {
 
   Future<http.Response> _sendRecipeRequest(
     http.BaseRequest request,
-    String token,
-  ) async {
+    String token, {
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
     request.headers.addAll({
       'Authorization': 'Token $token',
       'Accept': 'application/json',
@@ -463,7 +470,7 @@ class ApiClient {
     final response = await _client
         .send(request)
         .then(http.Response.fromStream)
-        .timeout(const Duration(seconds: 20));
+        .timeout(timeout);
     _ensureSuccess(response);
     return response;
   }
