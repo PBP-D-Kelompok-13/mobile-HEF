@@ -4,6 +4,7 @@ import 'package:hef_mobile/pages/recipe_edit_page.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/widgets/recipe_result_view.dart';
+import 'package:hef_mobile/widgets/stored_recipe_photo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -169,6 +170,14 @@ class _SavedRecipeDetailPageState extends State<SavedRecipeDetailPage> {
                           backLabel: 'Back to recipes',
                           actionLabel: own ? 'Edit recipe' : 'Remove bookmark',
                           draft: result.recipe.isDraft,
+                          photo: own && result.recipe.imageUrl != null
+                              ? StoredRecipePhoto(
+                                  key: ObjectKey(result),
+                                  id: widget.id,
+                                  token: widget.token,
+                                  height: 250,
+                                )
+                              : null,
                         ),
                       ),
                     ),

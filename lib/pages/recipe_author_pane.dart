@@ -1,10 +1,13 @@
 import 'package:hef_mobile/models/recipe_author_input.dart';
+import 'package:hef_mobile/models/recipe_photo_upload.dart';
 import 'package:hef_mobile/models/recipe_result.dart';
 import 'package:hef_mobile/models/saved_recipe.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/widgets/recipe_author_form.dart';
+import 'package:hef_mobile/widgets/recipe_photo_picker.dart';
 import 'package:hef_mobile/widgets/recipe_tabs.dart';
+import 'package:hef_mobile/widgets/stored_recipe_photo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -28,6 +31,15 @@ class RecipeAuthorPane extends StatefulWidget {
 
 class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
   int _formRevision = 0;
+  RecipePhotoUpload? _photo;
+  bool _removePhoto = false;
+
+  void _clearPhoto() {
+    setState(() {
+      _photo = null;
+      _removePhoto = widget.initial?.recipe.imageUrl != null;
+    });
+  }
 
   Future<void> _submit(RecipeAuthorInput input, bool analyze) async {
     final api = context.read<ApiClient>();
@@ -37,9 +49,15 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
         id: widget.initial?.recipe.id,
         input: input,
         analyze: analyze,
+        photo: _photo,
+        removePhoto: _removePhoto,
       );
       if (!mounted) return;
-      setState(() => _formRevision++);
+      setState(() {
+        _formRevision++;
+        _photo = null;
+        _removePhoto = false;
+      });
       widget.onSaved(recipe);
     } on ApiException catch (error) {
       if (mounted && error.statusCode == 401) {
@@ -74,6 +92,7 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final initial = widget.initial?.recipe;
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -102,6 +121,23 @@ class _RecipeAuthorPaneState extends State<RecipeAuthorPane> {
               key: ValueKey(_formRevision),
               initial: widget.initial,
               onSubmit: _submit,
+              onClearPhoto: _clearPhoto,
+              photo: RecipePhotoPicker(
+                selected: _photo,
+                storedPreview:
+                    initial != null && initial.imageUrl != null && !_removePhoto
+                    ? StoredRecipePhoto(
+                        id: initial.id,
+                        token: widget.token,
+                        height: 136,
+                      )
+                    : null,
+                onPicked: (photo) => setState(() {
+                  _photo = photo;
+                  _removePhoto = false;
+                }),
+                onRemove: _clearPhoto,
+              ),
               suggestions: _suggestions,
             ),
           ],
