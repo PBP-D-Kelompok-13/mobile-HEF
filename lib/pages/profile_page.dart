@@ -5,6 +5,7 @@ import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
+import 'package:hef_mobile/widgets/profile_saved_recipes_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -364,11 +365,8 @@ class _ProfilePageState extends State<ProfilePage> {
           contentHeight: 224,
         ),
         const SizedBox(height: 16),
-        _ProfileSectionCard(
-          title: 'Saved Recipes',
-          backgroundColor: accents.pink,
-          contentHeight: 224,
-        ),
+        if (context.read<AuthState>().token case final token?)
+          ProfileSavedRecipesCard(token: token, backgroundColor: accents.pink),
         const SizedBox(height: 16),
         SizedBox(
           height: 56,

@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="43" height="43" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Remove ingredient">
+<path d="M21.5 0.5C33.098 0.5 42.5 9.90202 42.5 21.5C42.5 33.098 33.098 42.5 21.5 42.5C9.90202 42.5 0.5 33.098 0.5 21.5C0.5 9.90202 9.90202 0.5 21.5 0.5Z" stroke="#D9E2D6"/>
+<path id="Remove" d="M25.5 17.5L21.5 21.5M21.5 21.5L17.5 25.5M21.5 21.5L17.5 17.5M21.5 21.5L25.5 25.5" stroke-width="1.33" stroke="#617064"/>
+</g>
+</svg>

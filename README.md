@@ -49,6 +49,16 @@ HEF Mobile (Flutter) → HEF Website API (Django REST Framework) → layanan/dat
 
 Rencana data yang akan diintegrasikan mencakup pencarian produk dan detail skor, perbandingan produk, pencarian/analisis resep, login dan data akun, serta inventaris bahan makanan dan pengingat kedaluwarsa. Untuk fitur yang menyimpan data pengguna, aplikasi akan mengirim permintaan terautentikasi ke DRF sesuai kontrak API yang disediakan backend.
 
+### Recipe Analyzer
+
+Buka **Recipes** untuk mencari resep Spoonacular di **Discover**, membuat draft atau menganalisis resep di **Create**, dan membuka resep sendiri serta bookmark di **Saved**. Aplikasi menggunakan token akun Website-HEF untuk mengakses `/api/v1/recipes/`. Perubahan tersimpan di database yang sama dengan website.
+
+Untuk pengembangan lokal, jalankan Django Website-HEF di port 8000 setelah menerapkan migrasi. Android emulator memakai `http://10.0.2.2:8000` sebagai alamat host pengembangan. Untuk Chrome, jalankan:
+
+```powershell
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
 ## 📈 Public API yang digunakan
 - Open Food Facts API : https://world.openfoodfacts.org/data 
 - Spoonacular API : https://spoonacular.com/food-api 
