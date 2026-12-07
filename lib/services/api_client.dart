@@ -438,6 +438,22 @@ class ApiClient {
     required int savedId,
   }) => deleteSavedRecipe(token: token, id: savedId);
 
+  Future<Object?> ingredientRequest(
+    String method,
+    String path, {
+    required String token,
+    Object? body,
+  }) async {
+    final request = http.Request(method, _uri(path));
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    final response = await _sendRecipeRequest(request, token);
+    if (response.bodyBytes.isEmpty) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  }
+
   Future<void> deleteSavedRecipe({
     required String token,
     required int id,
