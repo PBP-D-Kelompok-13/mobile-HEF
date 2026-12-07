@@ -46,6 +46,12 @@ class _HomePageState extends State<HomePage> {
     await Navigator.of(context).pushNamed(AppRoutes.recipeDiscover);
   }
 
+  Future<void> _openPantry() async {
+    final loggedIn = await ensureLoggedIn(context);
+    if (!loggedIn || !mounted) return;
+    await Navigator.of(context).pushNamed(AppRoutes.ingredients);
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthState>();
@@ -232,7 +238,7 @@ class _HomePageState extends State<HomePage> {
                   'Keep track of food products within your home pantry and '
                   'their expiration dates to make sure nothing ever goes to waste.',
               accentColor: accents.pink,
-              onTap: () {},
+              onTap: _openPantry,
             ),
           ],
         ),
@@ -264,7 +270,7 @@ class _HomePageState extends State<HomePage> {
                 _BottomNavItem(
                   icon: Icons.inventory_2_outlined,
                   label: 'Pantry',
-                  onTap: () {},
+                  onTap: _openPantry,
                 ),
                 _BottomNavItem(
                   icon: isLoggedIn ? Icons.person_outline : Icons.login,
