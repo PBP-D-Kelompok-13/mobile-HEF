@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hef_mobile/models/ingredient.dart';
 import 'package:hef_mobile/pages/home_page.dart';
 import 'package:hef_mobile/pages/login_page.dart';
 import 'package:hef_mobile/pages/profile_page.dart';
@@ -6,9 +7,13 @@ import 'package:hef_mobile/pages/register_page.dart';
 import 'package:hef_mobile/pages/reactivate_page.dart';
 import 'package:hef_mobile/pages/recipe_discover_page.dart';
 import 'package:hef_mobile/pages/change_password_page.dart';
+import 'package:hef_mobile/pages/ingredients_page.dart';
+import 'package:hef_mobile/pages/ingredient_form_page.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/services/ingredient_api.dart';
+import 'package:hef_mobile/services/ingredient_transport.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:provider/provider.dart';
 
@@ -37,6 +42,14 @@ class _HefMobileAppState extends State<HefMobileApp> {
         ChangeNotifierProvider<AuthState>(
           create: (_) => AuthState(widget.apiClient),
         ),
+        Provider<IngredientApi>(
+          create: (context) => IngredientApi(
+            ingredientTransportFor(
+              widget.apiClient,
+              () => context.read<AuthState>().token,
+            ),
+          ),
+        ),
       ],
       child: MaterialApp(
         title: "HEF Mobile",
@@ -57,6 +70,11 @@ class _HefMobileAppState extends State<HefMobileApp> {
           AppRoutes.profile: (_) => const ProfilePage(),
           AppRoutes.recipeDiscover: (_) => const RecipeDiscoverPage(),
           AppRoutes.recipeSaved: (_) => const RecipeDiscoverPage.saved(),
+          AppRoutes.ingredients: (_) => const IngredientsPage(),
+          AppRoutes.ingredientForm: (context) => IngredientFormPage(
+            ingredient:
+                ModalRoute.of(context)?.settings.arguments as Ingredient?,
+          ),
         },
       ),
     );
