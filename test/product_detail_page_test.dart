@@ -105,7 +105,10 @@ void main() {
     );
 
     await tester.pumpWidget(
-      buildApp(api: api, authState: _FakeAuthState(token: 'tok')),
+      buildApp(
+        api: api,
+        authState: _FakeAuthState(token: 'tok'),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -132,7 +135,10 @@ void main() {
     });
 
     await tester.pumpWidget(
-      buildApp(api: api, authState: _FakeAuthState(token: 'owner-token')),
+      buildApp(
+        api: api,
+        authState: _FakeAuthState(token: 'owner-token'),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -158,7 +164,10 @@ void main() {
     });
 
     await tester.pumpWidget(
-      buildApp(api: api, authState: _FakeAuthState(token: 'tok')),
+      buildApp(
+        api: api,
+        authState: _FakeAuthState(token: 'tok'),
+      ),
     );
     await tester.pumpAndSettle();
 

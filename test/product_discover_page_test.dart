@@ -44,14 +44,13 @@ void main() {
       ],
       child: MaterialApp(
         home: ProductDiscoverPage(onScanBarcode: onScanBarcode),
-        routes: routes ??
+        routes:
+            routes ??
             {
               AppRoutes.productDetail: (context) {
                 final product =
                     ModalRoute.of(context)?.settings.arguments as Product?;
-                return Scaffold(
-                  body: Text('Detail: ${product?.name ?? ''}'),
-                );
+                return Scaffold(body: Text('Detail: ${product?.name ?? ''}'));
               },
               AppRoutes.productForm: (_) =>
                   const Scaffold(body: Text('Product Form')),

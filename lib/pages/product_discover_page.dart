@@ -192,18 +192,16 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
   }
 
   Future<void> _openDetail(Product product) async {
-    final changed = await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.productDetail, arguments: product);
+    final changed = await Navigator.of(context)
+        .pushNamed(AppRoutes.productDetail, arguments: product);
     if (changed == true && mounted) {
       await _load(reset: true);
     }
   }
 
   Future<void> _openCreateForm() async {
-    final created = await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.productForm);
+    final created = await Navigator.of(context)
+        .pushNamed(AppRoutes.productForm);
     if (created != null && mounted) {
       await _load(reset: true);
     }

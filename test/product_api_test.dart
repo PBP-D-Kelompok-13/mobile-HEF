@@ -23,12 +23,7 @@ void main() {
 
     ProductApi makeApi() {
       calls = [];
-      return ProductApi((
-        method,
-        path, {
-        queryParameters,
-        body,
-      }) async {
+      return ProductApi((method, path, {queryParameters, body}) async {
         calls.add(_RecordedCall(method, path, queryParameters, body));
         return nextResponse;
       });
@@ -83,27 +78,33 @@ void main() {
       expect(calls.single.path, '/api/v1/products/3017620422003/');
     });
 
-    test('lookupBarcode rejects invalid barcode before calling network', () async {
-      final api = makeApi();
-      await expectLater(
-        () => api.lookupBarcode('12ab'),
-        throwsA(isA<ProductApiException>()),
-      );
-      expect(calls, isEmpty);
-    });
+    test(
+      'lookupBarcode rejects invalid barcode before calling network',
+      () async {
+        final api = makeApi();
+        await expectLater(
+          () => api.lookupBarcode('12ab'),
+          throwsA(isA<ProductApiException>()),
+        );
+        expect(calls, isEmpty);
+      },
+    );
 
-    test('lookupBarcode posts to lookup endpoint and returns product', () async {
-      final api = makeApi();
-      nextResponse = {
-        'barcode': '3017620422003',
-        'name': 'Imported Oat Milk',
-      };
+    test(
+      'lookupBarcode posts to lookup endpoint and returns product',
+      () async {
+        final api = makeApi();
+        nextResponse = {
+          'barcode': '3017620422003',
+          'name': 'Imported Oat Milk',
+        };
 
-      final product = await api.lookupBarcode(' 3017620422003 ');
-      expect(product.name, 'Imported Oat Milk');
-      expect(calls.single.method, 'POST');
-      expect(calls.single.path, '/api/v1/products/lookup/3017620422003/');
-    });
+        final product = await api.lookupBarcode(' 3017620422003 ');
+        expect(product.name, 'Imported Oat Milk');
+        expect(calls.single.method, 'POST');
+        expect(calls.single.path, '/api/v1/products/lookup/3017620422003/');
+      },
+    );
 
     test('toggleBookmark posts and returns saved state and message', () async {
       final api = makeApi();
@@ -116,32 +117,41 @@ void main() {
       expect(calls.single.path, '/api/v1/products/3017620422003/bookmark/');
     });
 
-    test('create, update, and delete use expected methods and payloads', () async {
-      final api = makeApi();
-      const input = ProductInput(
-        barcode: '2000000099999',
-        name: 'Home Granola',
-        category: 'Breakfast',
-      );
-      nextResponse = {'barcode': '2000000099999', 'name': 'Home Granola'};
+    test(
+      'create, update, and delete use expected methods and payloads',
+      () async {
+        final api = makeApi();
+        const input = ProductInput(
+          barcode: '2000000099999',
+          name: 'Home Granola',
+          category: 'Breakfast',
+        );
+        nextResponse = {'barcode': '2000000099999', 'name': 'Home Granola'};
 
-      final created = await api.create(input);
-      expect(created.name, 'Home Granola');
-      expect(calls.last.method, 'POST');
-      expect(calls.last.path, '/api/v1/products/');
-      expect((calls.last.body as Map<String, dynamic>)['barcode'], '2000000099999');
+        final created = await api.create(input);
+        expect(created.name, 'Home Granola');
+        expect(calls.last.method, 'POST');
+        expect(calls.last.path, '/api/v1/products/');
+        expect(
+          (calls.last.body as Map<String, dynamic>)['barcode'],
+          '2000000099999',
+        );
 
-      final updated = await api.update('2000000099999', input);
-      expect(updated.barcode, '2000000099999');
-      expect(calls.last.method, 'PATCH');
-      expect(calls.last.path, '/api/v1/products/2000000099999/');
-      expect((calls.last.body as Map<String, dynamic>).containsKey('barcode'), isFalse);
+        final updated = await api.update('2000000099999', input);
+        expect(updated.barcode, '2000000099999');
+        expect(calls.last.method, 'PATCH');
+        expect(calls.last.path, '/api/v1/products/2000000099999/');
+        expect(
+          (calls.last.body as Map<String, dynamic>).containsKey('barcode'),
+          isFalse,
+        );
 
-      nextResponse = null;
-      await api.delete('2000000099999');
-      expect(calls.last.method, 'DELETE');
-      expect(calls.last.path, '/api/v1/products/2000000099999/');
-    });
+        nextResponse = null;
+        await api.delete('2000000099999');
+        expect(calls.last.method, 'DELETE');
+        expect(calls.last.path, '/api/v1/products/2000000099999/');
+      },
+    );
   });
 
   group('ApiClient.productRequest', () {
@@ -151,7 +161,10 @@ void main() {
         headersSeen.add(Map<String, String>.from(request.headers));
         return http.Response(jsonEncode({'count': 0, 'results': []}), 200);
       });
-      final client = ApiClient(client: mockClient, baseUrl: 'http://test.local');
+      final client = ApiClient(
+        client: mockClient,
+        baseUrl: 'http://test.local',
+      );
 
       await client.productRequest('GET', '/api/v1/products/');
       expect(headersSeen.last.containsKey('Authorization'), isFalse);

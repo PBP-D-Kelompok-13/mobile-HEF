@@ -26,7 +26,10 @@ void main() {
       return http.Response('{}', 200);
     });
 
-    final apiClient = ApiClient(client: mockClient, baseUrl: 'http://test.local');
+    final apiClient = ApiClient(
+      client: mockClient,
+      baseUrl: 'http://test.local',
+    );
     await tester.pumpWidget(HefMobileApp(apiClient: apiClient));
     await tester.pumpAndSettle();
 
@@ -37,22 +40,26 @@ void main() {
     expect(find.text('Oat Milk Organic'), findsOneWidget);
   });
 
-  testWidgets('tapping Scan Barcode tool card on Home opens ProductDiscoverPage', (
-    tester,
-  ) async {
-    final mockClient = MockClient((request) async {
-      return http.Response(jsonEncode({'count': 0, 'results': []}), 200);
-    });
+  testWidgets(
+    'tapping Scan Barcode tool card on Home opens ProductDiscoverPage',
+    (tester) async {
+      final mockClient = MockClient((request) async {
+        return http.Response(jsonEncode({'count': 0, 'results': []}), 200);
+      });
 
-    final apiClient = ApiClient(client: mockClient, baseUrl: 'http://test.local');
-    await tester.pumpWidget(HefMobileApp(apiClient: apiClient));
-    await tester.pumpAndSettle();
+      final apiClient = ApiClient(
+        client: mockClient,
+        baseUrl: 'http://test.local',
+      );
+      await tester.pumpWidget(HefMobileApp(apiClient: apiClient));
+      await tester.pumpAndSettle();
 
-    final scanCard = find.text('Scan Your Product’s Barcode');
-    await tester.ensureVisible(scanCard);
-    await tester.tap(scanCard);
-    await tester.pumpAndSettle();
+      final scanCard = find.text('Scan Your Product’s Barcode');
+      await tester.ensureVisible(scanCard);
+      await tester.tap(scanCard);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(ProductDiscoverPage), findsOneWidget);
-  });
+      expect(find.byType(ProductDiscoverPage), findsOneWidget);
+    },
+  );
 }

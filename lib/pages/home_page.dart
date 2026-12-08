@@ -53,10 +53,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openProductDiscover({bool openScanner = false}) async {
-    await Navigator.of(context).pushNamed(
-      AppRoutes.productDiscover,
-      arguments: openScanner,
-    );
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.productDiscover, arguments: openScanner);
   }
 
   @override

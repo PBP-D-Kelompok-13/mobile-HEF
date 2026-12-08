@@ -24,11 +24,7 @@ Color scoreForegroundForGrade(String grade) {
 }
 
 class ScoreBadge extends StatelessWidget {
-  const ScoreBadge({
-    super.key,
-    required this.label,
-    required this.grade,
-  });
+  const ScoreBadge({super.key, required this.label, required this.grade});
 
   final String label;
   final String grade;
@@ -136,9 +132,8 @@ class ScoreScaleBar extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: scoreColorForGrade(item).withValues(
-                        alpha: item == active ? 1.0 : 0.35,
-                      ),
+                      color: scoreColorForGrade(item)
+                          .withValues(alpha: item == active ? 1.0 : 0.35),
                       borderRadius: BorderRadius.circular(8),
                       border: item == active
                           ? Border.all(color: colors.onSurface, width: 1.5)

@@ -67,8 +67,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _ingredientsCtrl = TextEditingController(text: p?.ingredients ?? '');
     _allergensCtrl = TextEditingController(text: p?.allergens ?? '');
 
-    _category =
-        (p != null && ProductCategories.all.contains(p.category))
+    _category = (p != null && ProductCategories.all.contains(p.category))
         ? p.category
         : 'Other';
     _ecoGrade = p?.ecoGrade ?? '';
@@ -192,207 +191,214 @@ class _ProductFormPageState extends State<ProductFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            TextFormField(
-              key: const Key('product_barcode_field'),
-              controller: _barcodeCtrl,
-              enabled: !_isEdit,
-              keyboardType: TextInputType.number,
-              decoration: _decoration('Barcode', hint: '8-14 digits'),
-              validator: (v) {
-                if (_isEdit) return null;
-                if (v == null || !isValidBarcode(v)) {
-                  return 'Barcode must be 8-14 digits.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('product_name_field'),
-              controller: _nameCtrl,
-              decoration: _decoration('Product Name'),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Product name is required.'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('product_brand_field'),
-              controller: _brandCtrl,
-              decoration: _decoration('Brand'),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: _decoration('Category'),
-              items: [
-                for (final cat in ProductCategories.all)
-                  DropdownMenuItem(value: cat, child: Text(cat)),
-              ],
-              onChanged: (val) => setState(() => _category = val ?? 'Other'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _quantityCtrl,
-              decoration: _decoration('Quantity', hint: 'e.g. 1 L, 250 g'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _descriptionCtrl,
-              maxLines: 2,
-              decoration: _decoration('Short Description'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _imageUrlCtrl,
-              keyboardType: TextInputType.url,
-              decoration: _decoration('Image URL'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _labelsCtrl,
-              decoration: _decoration('Labels', hint: 'Organic, Vegan'),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _ecoGrade,
-                    decoration: _decoration('Eco-Score'),
-                    items: [
-                      const DropdownMenuItem(value: '', child: Text('Unknown')),
-                      for (final g in ProductGrades.all)
-                        DropdownMenuItem(
-                          value: g,
-                          child: Text(g.toUpperCase()),
-                        ),
-                    ],
-                    onChanged: (val) => setState(() => _ecoGrade = val ?? ''),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _nutriGrade,
-                    decoration: _decoration('Nutri-Score'),
-                    items: [
-                      const DropdownMenuItem(value: '', child: Text('Unknown')),
-                      for (final g in ProductGrades.all)
-                        DropdownMenuItem(
-                          value: g,
-                          child: Text(g.toUpperCase()),
-                        ),
-                    ],
-                    onChanged: (val) => setState(() => _nutriGrade = val ?? ''),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<int?>(
-              initialValue: _novaGroup,
-              decoration: _decoration('NOVA Group'),
-              items: const [
-                DropdownMenuItem(value: null, child: Text('Not classified')),
-                DropdownMenuItem(value: 1, child: Text('Group 1')),
-                DropdownMenuItem(value: 2, child: Text('Group 2')),
-                DropdownMenuItem(value: 3, child: Text('Group 3')),
-                DropdownMenuItem(value: 4, child: Text('Group 4')),
-              ],
-              onChanged: (val) => setState(() => _novaGroup = val),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _caloriesCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: _decoration('Calories / 100g'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _fiberCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: _decoration('Fiber (g)'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _NutrientInputRow(
-              label: 'Sugars (g)',
-              controller: _sugarsCtrl,
-              level: _sugarsLevel,
-              decoration: _decoration,
-              onLevelChanged: (val) => setState(() => _sugarsLevel = val),
-            ),
-            const SizedBox(height: 12),
-            _NutrientInputRow(
-              label: 'Salt (g)',
-              controller: _saltCtrl,
-              level: _saltLevel,
-              decoration: _decoration,
-              onLevelChanged: (val) => setState(() => _saltLevel = val),
-            ),
-            const SizedBox(height: 12),
-            _NutrientInputRow(
-              label: 'Fat (g)',
-              controller: _fatCtrl,
-              level: _fatLevel,
-              decoration: _decoration,
-              onLevelChanged: (val) => setState(() => _fatLevel = val),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _co2Ctrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              TextFormField(
+                key: const Key('product_barcode_field'),
+                controller: _barcodeCtrl,
+                enabled: !_isEdit,
+                keyboardType: TextInputType.number,
+                decoration: _decoration('Barcode', hint: '8-14 digits'),
+                validator: (v) {
+                  if (_isEdit) return null;
+                  if (v == null || !isValidBarcode(v)) {
+                    return 'Barcode must be 8-14 digits.';
+                  }
+                  return null;
+                },
               ),
-              decoration: _decoration('CO2 (kg / 100g)'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _originCtrl,
-              decoration: _decoration('Origin'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _packagingCtrl,
-              decoration: _decoration('Packaging'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _ingredientsCtrl,
-              maxLines: 3,
-              decoration: _decoration('Ingredients'),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _allergensCtrl,
-              decoration: _decoration('Allergens'),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 52,
-              child: FilledButton(
-                key: const Key('product_form_submit'),
-                onPressed: _submitting ? null : _submit,
-                child: _submitting
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_isEdit ? 'Save Changes' : 'Add Product'),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('product_name_field'),
+                controller: _nameCtrl,
+                decoration: _decoration('Product Name'),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Product name is required.'
+                    : null,
               ),
-            ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('product_brand_field'),
+                controller: _brandCtrl,
+                decoration: _decoration('Brand'),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _category,
+                decoration: _decoration('Category'),
+                items: [
+                  for (final cat in ProductCategories.all)
+                    DropdownMenuItem(value: cat, child: Text(cat)),
+                ],
+                onChanged: (val) => setState(() => _category = val ?? 'Other'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _quantityCtrl,
+                decoration: _decoration('Quantity', hint: 'e.g. 1 L, 250 g'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _descriptionCtrl,
+                maxLines: 2,
+                decoration: _decoration('Short Description'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _imageUrlCtrl,
+                keyboardType: TextInputType.url,
+                decoration: _decoration('Image URL'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _labelsCtrl,
+                decoration: _decoration('Labels', hint: 'Organic, Vegan'),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _ecoGrade,
+                      decoration: _decoration('Eco-Score'),
+                      items: [
+                        const DropdownMenuItem(
+                          value: '',
+                          child: Text('Unknown'),
+                        ),
+                        for (final g in ProductGrades.all)
+                          DropdownMenuItem(
+                            value: g,
+                            child: Text(g.toUpperCase()),
+                          ),
+                      ],
+                      onChanged: (val) => setState(() => _ecoGrade = val ?? ''),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _nutriGrade,
+                      decoration: _decoration('Nutri-Score'),
+                      items: [
+                        const DropdownMenuItem(
+                          value: '',
+                          child: Text('Unknown'),
+                        ),
+                        for (final g in ProductGrades.all)
+                          DropdownMenuItem(
+                            value: g,
+                            child: Text(g.toUpperCase()),
+                          ),
+                      ],
+                      onChanged: (val) =>
+                          setState(() => _nutriGrade = val ?? ''),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int?>(
+                initialValue: _novaGroup,
+                decoration: _decoration('NOVA Group'),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('Not classified')),
+                  DropdownMenuItem(value: 1, child: Text('Group 1')),
+                  DropdownMenuItem(value: 2, child: Text('Group 2')),
+                  DropdownMenuItem(value: 3, child: Text('Group 3')),
+                  DropdownMenuItem(value: 4, child: Text('Group 4')),
+                ],
+                onChanged: (val) => setState(() => _novaGroup = val),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _caloriesCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: _decoration('Calories / 100g'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _fiberCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: _decoration('Fiber (g)'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _NutrientInputRow(
+                label: 'Sugars (g)',
+                controller: _sugarsCtrl,
+                level: _sugarsLevel,
+                decoration: _decoration,
+                onLevelChanged: (val) => setState(() => _sugarsLevel = val),
+              ),
+              const SizedBox(height: 12),
+              _NutrientInputRow(
+                label: 'Salt (g)',
+                controller: _saltCtrl,
+                level: _saltLevel,
+                decoration: _decoration,
+                onLevelChanged: (val) => setState(() => _saltLevel = val),
+              ),
+              const SizedBox(height: 12),
+              _NutrientInputRow(
+                label: 'Fat (g)',
+                controller: _fatCtrl,
+                level: _fatLevel,
+                decoration: _decoration,
+                onLevelChanged: (val) => setState(() => _fatLevel = val),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _co2Ctrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: _decoration('CO2 (kg / 100g)'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _originCtrl,
+                decoration: _decoration('Origin'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _packagingCtrl,
+                decoration: _decoration('Packaging'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _ingredientsCtrl,
+                maxLines: 3,
+                decoration: _decoration('Ingredients'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _allergensCtrl,
+                decoration: _decoration('Allergens'),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 52,
+                child: FilledButton(
+                  key: const Key('product_form_submit'),
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(_isEdit ? 'Save Changes' : 'Add Product'),
+                ),
+              ),
             ],
           ),
         ),

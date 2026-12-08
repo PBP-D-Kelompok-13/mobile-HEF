@@ -101,9 +101,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   Future<void> _openEdit() async {
     final product = _product;
     if (product == null) return;
-    final updated = await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.productForm, arguments: product);
+    final updated = await Navigator.of(context)
+        .pushNamed(AppRoutes.productForm, arguments: product);
     if (updated != null && mounted) {
       _changed = true;
       await _load();
@@ -236,9 +235,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       if (!isLoggedIn)
                         _LoginGateBanner(
                           onLogin: () async {
-                            await Navigator.of(
-                              context,
-                            ).pushNamed(AppRoutes.login);
+                            await Navigator.of(context)
+                                .pushNamed(AppRoutes.login);
                             if (mounted) await _load();
                           },
                         )

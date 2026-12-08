@@ -103,11 +103,7 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-          ProductCard(
-            product: product,
-            onTap: () {},
-            onToggleBookmark: () {},
-          ),
+          ProductCard(product: product, onTap: () {}, onToggleBookmark: () {}),
         ),
       );
 

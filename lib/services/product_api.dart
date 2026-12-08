@@ -17,10 +17,7 @@ class ProductApiException implements Exception {
 }
 
 class BookmarkToggleResult {
-  const BookmarkToggleResult({
-    required this.saved,
-    required this.message,
-  });
+  const BookmarkToggleResult({required this.saved, required this.message});
 
   final bool saved;
   final String message;
@@ -79,10 +76,7 @@ class ProductApi {
   }
 
   Future<BookmarkToggleResult> toggleBookmark(String barcode) async {
-    final data = await _send(
-      'POST',
-      '${_detailPath(barcode)}bookmark/',
-    );
+    final data = await _send('POST', '${_detailPath(barcode)}bookmark/');
     if (data is Map<String, dynamic>) {
       return BookmarkToggleResult(
         saved: (data['saved'] as bool?) ?? false,

@@ -63,43 +63,44 @@ void main() {
     expect(sentBody?['name'], 'Home Granola');
   });
 
-  testWidgets('edit mode disables barcode field and submits PATCH without barcode', (
-    tester,
-  ) async {
-    String? sentMethod;
-    String? sentPath;
-    Map<String, dynamic>? sentBody;
-    final api = ProductApi((method, path, {queryParameters, body}) async {
-      sentMethod = method;
-      sentPath = path;
-      sentBody = body as Map<String, dynamic>?;
-      return {'barcode': '2000000000004', 'name': 'New Name'};
-    });
-    const existing = Product(
-      barcode: '2000000000004',
-      name: 'Old Name',
-      brand: 'BrandX',
-      category: 'Snacks',
-    );
+  testWidgets(
+    'edit mode disables barcode field and submits PATCH without barcode',
+    (tester) async {
+      String? sentMethod;
+      String? sentPath;
+      Map<String, dynamic>? sentBody;
+      final api = ProductApi((method, path, {queryParameters, body}) async {
+        sentMethod = method;
+        sentPath = path;
+        sentBody = body as Map<String, dynamic>?;
+        return {'barcode': '2000000000004', 'name': 'New Name'};
+      });
+      const existing = Product(
+        barcode: '2000000000004',
+        name: 'Old Name',
+        brand: 'BrandX',
+        category: 'Snacks',
+      );
 
-    await tester.pumpWidget(buildApp(api: api, product: existing));
+      await tester.pumpWidget(buildApp(api: api, product: existing));
 
-    final barcodeField = tester.widget<TextFormField>(
-      find.byKey(const Key('product_barcode_field')),
-    );
-    expect(barcodeField.enabled, isFalse);
+      final barcodeField = tester.widget<TextFormField>(
+        find.byKey(const Key('product_barcode_field')),
+      );
+      expect(barcodeField.enabled, isFalse);
 
-    await tester.enterText(
-      find.byKey(const Key('product_name_field')),
-      'New Name',
-    );
-    await tester.ensureVisible(find.byKey(const Key('product_form_submit')));
-    await tester.tap(find.byKey(const Key('product_form_submit')));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('product_name_field')),
+        'New Name',
+      );
+      await tester.ensureVisible(find.byKey(const Key('product_form_submit')));
+      await tester.tap(find.byKey(const Key('product_form_submit')));
+      await tester.pumpAndSettle();
 
-    expect(sentMethod, 'PATCH');
-    expect(sentPath, '/api/v1/products/2000000000004/');
-    expect(sentBody?.containsKey('barcode'), isFalse);
-    expect(sentBody?['name'], 'New Name');
-  });
+      expect(sentMethod, 'PATCH');
+      expect(sentPath, '/api/v1/products/2000000000004/');
+      expect(sentBody?.containsKey('barcode'), isFalse);
+      expect(sentBody?['name'], 'New Name');
+    },
+  );
 }

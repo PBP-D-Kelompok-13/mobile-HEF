@@ -61,35 +61,38 @@ void main() {
       expect(product.co2Parts[2].pct, 30.0);
     });
 
-    test('parses nested nutrition_per_100g and handles unknown/null grades', () {
-      final product = Product.fromJson({
-        'barcode': '12345678',
-        'name': 'Plain Snack',
-        'eco_grade': 'unknown',
-        'nutri_grade': null,
-        'nutrition_per_100g': {
-          'sugars': 12.5,
-          'salt': 0.8,
-          'fat': 8.0,
-          'calories': 210,
-          'fiber': 3.2,
-        },
-      });
+    test(
+      'parses nested nutrition_per_100g and handles unknown/null grades',
+      () {
+        final product = Product.fromJson({
+          'barcode': '12345678',
+          'name': 'Plain Snack',
+          'eco_grade': 'unknown',
+          'nutri_grade': null,
+          'nutrition_per_100g': {
+            'sugars': 12.5,
+            'salt': 0.8,
+            'fat': 8.0,
+            'calories': 210,
+            'fiber': 3.2,
+          },
+        });
 
-      expect(product.ecoGrade, '');
-      expect(product.nutriGrade, '');
-      expect(product.ecoSummary, 'Eco-Score not available');
-      expect(product.nutriSummary, 'Nutri-Score not available');
-      expect(product.novaLabel, 'Not classified');
-      expect(product.sugars100g, 12.5);
-      expect(product.salt100g, 0.8);
-      expect(product.fat100g, 8.0);
-      expect(product.calories100g, 210.0);
-      expect(product.fiber100g, 3.2);
-      expect(product.co2Parts, isEmpty);
-      expect(product.isSaved, isFalse);
-      expect(product.canManage, isFalse);
-    });
+        expect(product.ecoGrade, '');
+        expect(product.nutriGrade, '');
+        expect(product.ecoSummary, 'Eco-Score not available');
+        expect(product.nutriSummary, 'Nutri-Score not available');
+        expect(product.novaLabel, 'Not classified');
+        expect(product.sugars100g, 12.5);
+        expect(product.salt100g, 0.8);
+        expect(product.fat100g, 8.0);
+        expect(product.calories100g, 210.0);
+        expect(product.fiber100g, 3.2);
+        expect(product.co2Parts, isEmpty);
+        expect(product.isSaved, isFalse);
+        expect(product.canManage, isFalse);
+      },
+    );
 
     test('uses precomputed co2_parts when provided by API', () {
       final product = Product.fromJson({

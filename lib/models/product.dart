@@ -187,8 +187,7 @@ class Product {
   final bool isSaved;
   final bool canManage;
 
-  String get ecoSummary =>
-      _ecoSummaries[ecoGrade] ?? 'Eco-Score not available';
+  String get ecoSummary => _ecoSummaries[ecoGrade] ?? 'Eco-Score not available';
 
   String get nutriSummary =>
       _nutriSummaries[nutriGrade] ?? 'Nutri-Score not available';
