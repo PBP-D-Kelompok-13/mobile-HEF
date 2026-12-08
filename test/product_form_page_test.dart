@@ -27,10 +27,7 @@ void main() {
       find.byKey(const Key('product_barcode_field')),
       '12ab',
     );
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('product_form_submit')),
-      300,
-    );
+    await tester.ensureVisible(find.byKey(const Key('product_form_submit')));
     await tester.tap(find.byKey(const Key('product_form_submit')));
     await tester.pump();
 
@@ -57,10 +54,7 @@ void main() {
       find.byKey(const Key('product_name_field')),
       'Home Granola',
     );
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('product_form_submit')),
-      300,
-    );
+    await tester.ensureVisible(find.byKey(const Key('product_form_submit')));
     await tester.tap(find.byKey(const Key('product_form_submit')));
     await tester.pumpAndSettle();
 
@@ -99,10 +93,7 @@ void main() {
       find.byKey(const Key('product_name_field')),
       'New Name',
     );
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('product_form_submit')),
-      300,
-    );
+    await tester.ensureVisible(find.byKey(const Key('product_form_submit')));
     await tester.tap(find.byKey(const Key('product_form_submit')));
     await tester.pumpAndSettle();
 
