@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:hef_mobile/config.dart';
+import 'package:hef_mobile/models/compare_product.dart';
 import 'package:hef_mobile/models/recipe_author_input.dart';
 import 'package:hef_mobile/models/recipe_discovery.dart';
 import 'package:hef_mobile/models/recipe_photo_upload.dart';
@@ -137,6 +138,24 @@ class ApiClient {
   final String baseUrl;
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
+
+  Future<List<CompareProduct>> searchCompareProducts(String query) async {
+    final uri = _uri('/api/products/').replace(
+      queryParameters: {
+        'sort': 'name',
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+    final response = await _client
+        .get(uri, headers: const {'Accept': 'application/json'})
+        .timeout(const Duration(seconds: 15));
+    _ensureSuccess(response);
+    final data =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    return (data['results'] as List)
+        .map((item) => CompareProduct.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
 
   Future<User> registerUser({
     required String username,

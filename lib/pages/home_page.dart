@@ -40,6 +40,12 @@ class _HomePageState extends State<HomePage> {
     return _profileFuture;
   }
 
+  Future<void> _openCompare() async {
+    final loggedIn = await ensureLoggedIn(context);
+    if (!loggedIn || !mounted) return;
+    await Navigator.of(context).pushNamed(AppRoutes.compare);
+  }
+
   Future<void> _openRecipeDiscover() async {
     final loggedIn = await ensureLoggedIn(context);
     if (!loggedIn || !mounted) return;
@@ -204,7 +210,7 @@ class _HomePageState extends State<HomePage> {
                   'Find products and compare their eco scores to make better '
                   'choices for a healthier, sustainable lifestyle.',
               accentColor: accents.yellow,
-              onTap: () {},
+              onTap: _openCompare,
             ),
 
             const SizedBox(height: 16),
@@ -260,7 +266,7 @@ class _HomePageState extends State<HomePage> {
                 _BottomNavItem(
                   icon: Icons.search,
                   label: 'Compare',
-                  onTap: () {},
+                  onTap: _openCompare,
                 ),
                 _BottomNavItem(
                   icon: Icons.menu_book,
