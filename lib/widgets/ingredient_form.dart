@@ -1,5 +1,6 @@
 import 'package:hef_mobile/models/ingredient.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
+import 'package:hef_mobile/widgets/ingredient_photo_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Form shared by the Add and Edit Ingredient pages.
@@ -9,6 +10,7 @@ class IngredientForm extends StatefulWidget {
     required this.onSubmit,
     required this.onCancel,
     this.initial,
+    this.pickPhoto,
     super.key,
   });
 
@@ -19,6 +21,9 @@ class IngredientForm extends StatefulWidget {
   /// the future to finish before re-enabling the buttons.
   final Future<void> Function(IngredientInput input) onSubmit;
   final VoidCallback onCancel;
+
+  /// Overridable for tests; defaults to the gallery picker.
+  final PickIngredientPhoto? pickPhoto;
 
   @override
   State<IngredientForm> createState() => _IngredientFormState();
@@ -31,6 +36,8 @@ class _IngredientFormState extends State<IngredientForm> {
   late final TextEditingController _dateController;
   String? _category;
   DateTime? _date;
+  IngredientPhoto? _photo;
+  bool _removePhoto = false;
   bool _submitting = false;
 
   @override
@@ -79,6 +86,8 @@ class _IngredientFormState extends State<IngredientForm> {
           category: _category!,
           quantity: _quantityController.text.trim(),
           expirationDate: _date!,
+          photo: _photo,
+          removePhoto: _removePhoto && _photo == null,
         ),
       );
     } finally {
@@ -186,6 +195,20 @@ class _IngredientFormState extends State<IngredientForm> {
             ),
             validator: (_) =>
                 _date == null ? 'Please choose an expiration date' : null,
+          ),
+          _label(context, 'Photo (optional)'),
+          IngredientPhotoPicker(
+            photo: _photo,
+            existingImageUrl: _removePhoto ? null : widget.initial?.imageUrl,
+            pickPhoto: widget.pickPhoto,
+            onPicked: (photo) => setState(() {
+              _photo = photo;
+              _removePhoto = false;
+            }),
+            onRemoved: () => setState(() {
+              _photo = null;
+              _removePhoto = widget.initial?.imageUrl != null;
+            }),
           ),
           const SizedBox(height: 24),
           Row(

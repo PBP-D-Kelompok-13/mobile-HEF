@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hef_mobile/models/product.dart';
 import 'package:hef_mobile/widgets/product_card.dart';

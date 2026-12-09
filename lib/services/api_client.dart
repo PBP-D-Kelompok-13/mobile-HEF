@@ -454,6 +454,35 @@ class ApiClient {
     return jsonDecode(utf8.decode(response.bodyBytes));
   }
 
+  /// Multipart request with one image (used by the ingredient inventory).
+  Future<Object?> ingredientUpload(
+    String method,
+    String path, {
+    required String token,
+    required Map<String, String> fields,
+    required String fileName,
+    required Uint8List bytes,
+    required String subtype,
+  }) async {
+    final request = http.MultipartRequest(method, _uri(path));
+    request.fields.addAll(fields);
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'image',
+        bytes,
+        filename: fileName,
+        contentType: MediaType('image', subtype),
+      ),
+    );
+    final response = await _sendRecipeRequest(
+      request,
+      token,
+      timeout: const Duration(seconds: 45),
+    );
+    if (response.bodyBytes.isEmpty) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  }
+
   Future<Object?> productRequest(
     String method,
     String path, {
