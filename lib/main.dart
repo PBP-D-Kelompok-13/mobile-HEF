@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hef_mobile/models/ingredient.dart';
 import 'package:hef_mobile/models/product.dart';
 import 'package:hef_mobile/pages/home_page.dart';
+import 'package:hef_mobile/pages/compare_page.dart';
 import 'package:hef_mobile/pages/login_page.dart';
 import 'package:hef_mobile/pages/profile_page.dart';
 import 'package:hef_mobile/pages/register_page.dart';
@@ -82,6 +83,7 @@ class _HefMobileAppState extends State<HefMobileApp> {
           AppRoutes.register: (_) => const RegisterPage(),
           AppRoutes.reactivate: (_) => const ReactivatePage(),
           AppRoutes.changePassword: (_) => const ChangePasswordPage(),
+          AppRoutes.compare: (_) => const ComparePage(),
           AppRoutes.profile: (_) => const ProfilePage(),
           AppRoutes.recipeDiscover: (_) => const RecipeDiscoverPage(),
           AppRoutes.recipeSaved: (_) => const RecipeDiscoverPage.saved(),

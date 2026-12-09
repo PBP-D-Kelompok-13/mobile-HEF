@@ -365,6 +365,18 @@ class _ProfilePageState extends State<ProfilePage> {
           contentHeight: 224,
         ),
         const SizedBox(height: 16),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.compare_arrows),
+            title: const Text('Compare Products'),
+            subtitle: const Text(
+              'Compare Discover products or open your saved comparisons.',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.compare),
+          ),
+        ),
+        const SizedBox(height: 16),
         if (context.read<AuthState>().token case final token?)
           ProfileSavedRecipesCard(token: token, backgroundColor: accents.pink),
         const SizedBox(height: 16),

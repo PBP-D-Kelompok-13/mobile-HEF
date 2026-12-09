@@ -81,8 +81,10 @@ void main() {
       expect(find.text('Date added'), findsOneWidget);
       expect(find.text('Dec 5, 2026'), findsOneWidget);
 
-      final viewAll = find.text('View all →');
-      await tester.ensureVisible(viewAll);
+      final viewAll = find
+          .widgetWithText(TextButton, 'View all →')
+          .hitTestable();
+      await tester.scrollUntilVisible(viewAll, 200);
       await tester.tap(viewAll);
       await tester.pumpAndSettle();
       expect(find.text('From Spoonacular'), findsOneWidget);
