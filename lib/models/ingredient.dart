@@ -185,3 +185,24 @@ class IngredientInput {
     if (photo == null && removePhoto) 'image': null,
   };
 }
+
+/// "Oct 25, 2026" - used in compact lists such as the profile page.
+String formatShortDate(DateTime date) =>
+    '${_monthNames[date.month - 1]} ${_two(date.day)}, ${date.year}';
+
+/// The [limit] ingredients that expire first, nearest date first.
+/// Ties are broken by name, then id, so the order is stable.
+List<Ingredient> soonestExpiring(
+  Iterable<Ingredient> ingredients, {
+  int limit = 3,
+}) {
+  final sorted = ingredients.toList()
+    ..sort((a, b) {
+      final byDate = a.expirationDate.compareTo(b.expirationDate);
+      if (byDate != 0) return byDate;
+      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      if (byName != 0) return byName;
+      return a.id.compareTo(b.id);
+    });
+  return sorted.take(limit).toList();
+}
