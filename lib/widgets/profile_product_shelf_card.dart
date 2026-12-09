@@ -5,10 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ProfileProductShelfCard extends StatefulWidget {
-  const ProfileProductShelfCard({
-    super.key,
-    required this.backgroundColor,
-  });
+  const ProfileProductShelfCard({super.key, required this.backgroundColor});
 
   final Color backgroundColor;
 
@@ -44,9 +41,8 @@ class _ProfileProductShelfCardState extends State<ProfileProductShelfCard> {
   }
 
   Future<void> _openProduct(Product product) async {
-    await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.productDetail, arguments: product);
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.productDetail, arguments: product);
     if (mounted) _reload();
   }
 
@@ -109,7 +105,10 @@ class _ProfileProductShelfCardState extends State<ProfileProductShelfCard> {
                       const Expanded(
                         child: Text('Could not load products on your shelf.'),
                       ),
-                      TextButton(onPressed: _reload, child: const Text('Retry')),
+                      TextButton(
+                        onPressed: _reload,
+                        child: const Text('Retry'),
+                      ),
                     ],
                   );
                 }

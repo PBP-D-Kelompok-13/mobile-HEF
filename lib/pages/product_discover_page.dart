@@ -222,7 +222,9 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.shelfOnly ? 'My Product Shelf' : 'Discover Products'),
+        title: Text(
+          widget.shelfOnly ? 'My Product Shelf' : 'Discover Products',
+        ),
         actions: [
           IconButton(
             key: const Key('discover_scan_button'),
