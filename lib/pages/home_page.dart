@@ -52,6 +52,11 @@ class _HomePageState extends State<HomePage> {
     await Navigator.of(context).pushNamed(AppRoutes.ingredients);
   }
 
+  Future<void> _openProductDiscover({bool openScanner = false}) async {
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.productDiscover, arguments: openScanner);
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthState>();
@@ -214,7 +219,7 @@ class _HomePageState extends State<HomePage> {
               title: 'Scan Your Product’s Barcode',
               description: 'Scan the barcode on your product to find its nutrition score.',
               accentColor: accents.blue,
-              onTap: () {},
+              onTap: () => _openProductDiscover(openScanner: true),
             ),
 
             const SizedBox(height: 16),
@@ -255,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                 _BottomNavItem(
                   icon: Icons.home_outlined,
                   label: 'Discover',
-                  onTap: () {},
+                  onTap: () => _openProductDiscover(),
                 ),
                 _BottomNavItem(
                   icon: Icons.search,

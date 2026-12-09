@@ -483,6 +483,35 @@ class ApiClient {
     return jsonDecode(utf8.decode(response.bodyBytes));
   }
 
+  Future<Object?> productRequest(
+    String method,
+    String path, {
+    String? token,
+    Map<String, String>? queryParameters,
+    Object? body,
+  }) async {
+    final base = _uri(path);
+    final url = queryParameters == null || queryParameters.isEmpty
+        ? base
+        : base.replace(queryParameters: queryParameters);
+    final request = http.Request(method, url);
+    request.headers['Accept'] = 'application/json';
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Token $token';
+    }
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    final response = await _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 20));
+    _ensureSuccess(response);
+    if (response.bodyBytes.isEmpty) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  }
+
   Future<void> deleteSavedRecipe({
     required String token,
     required int id,
