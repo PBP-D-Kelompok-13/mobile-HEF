@@ -146,6 +146,16 @@ class ApiClient {
         if (query.trim().isNotEmpty) 'q': query.trim(),
       },
     );
+    return _fetchComparisonProducts(uri);
+  }
+
+  Future<List<CompareProduct>> compareProducts(List<String> barcodes) {
+    final uri = _uri('/api/v1/comparisons/')
+        .replace(queryParameters: {'barcode': barcodes});
+    return _fetchComparisonProducts(uri);
+  }
+
+  Future<List<CompareProduct>> _fetchComparisonProducts(Uri uri) async {
     final response = await _client
         .get(uri, headers: const {'Accept': 'application/json'})
         .timeout(const Duration(seconds: 15));
@@ -469,6 +479,64 @@ class ApiClient {
       request.body = jsonEncode(body);
     }
     final response = await _sendRecipeRequest(request, token);
+    if (response.bodyBytes.isEmpty) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  }
+
+  /// Multipart request with one image (used by the ingredient inventory).
+  Future<Object?> ingredientUpload(
+    String method,
+    String path, {
+    required String token,
+    required Map<String, String> fields,
+    required String fileName,
+    required Uint8List bytes,
+    required String subtype,
+  }) async {
+    final request = http.MultipartRequest(method, _uri(path));
+    request.fields.addAll(fields);
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'image',
+        bytes,
+        filename: fileName,
+        contentType: MediaType('image', subtype),
+      ),
+    );
+    final response = await _sendRecipeRequest(
+      request,
+      token,
+      timeout: const Duration(seconds: 45),
+    );
+    if (response.bodyBytes.isEmpty) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  }
+
+  Future<Object?> productRequest(
+    String method,
+    String path, {
+    String? token,
+    Map<String, String>? queryParameters,
+    Object? body,
+  }) async {
+    final base = _uri(path);
+    final url = queryParameters == null || queryParameters.isEmpty
+        ? base
+        : base.replace(queryParameters: queryParameters);
+    final request = http.Request(method, url);
+    request.headers['Accept'] = 'application/json';
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Token $token';
+    }
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    final response = await _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 20));
+    _ensureSuccess(response);
     if (response.bodyBytes.isEmpty) return null;
     return jsonDecode(utf8.decode(response.bodyBytes));
   }

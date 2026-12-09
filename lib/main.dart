@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hef_mobile/models/ingredient.dart';
+import 'package:hef_mobile/models/product.dart';
 import 'package:hef_mobile/pages/home_page.dart';
 import 'package:hef_mobile/pages/compare_page.dart';
 import 'package:hef_mobile/pages/login_page.dart';
@@ -10,11 +11,16 @@ import 'package:hef_mobile/pages/recipe_discover_page.dart';
 import 'package:hef_mobile/pages/change_password_page.dart';
 import 'package:hef_mobile/pages/ingredients_page.dart';
 import 'package:hef_mobile/pages/ingredient_form_page.dart';
+import 'package:hef_mobile/pages/product_detail_page.dart';
+import 'package:hef_mobile/pages/product_discover_page.dart';
+import 'package:hef_mobile/pages/product_form_page.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/services/ingredient_api.dart';
 import 'package:hef_mobile/services/ingredient_transport.dart';
+import 'package:hef_mobile/services/product_api.dart';
+import 'package:hef_mobile/services/product_transport.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:provider/provider.dart';
 
@@ -44,8 +50,17 @@ class _HefMobileAppState extends State<HefMobileApp> {
           create: (_) => AuthState(widget.apiClient),
         ),
         Provider<IngredientApi>(
-          create: (context) => IngredientApi(
-            ingredientTransportFor(
+          create: (context) {
+            String? token() => context.read<AuthState>().token;
+            return IngredientApi(
+              ingredientTransportFor(widget.apiClient, token),
+              upload: ingredientUploadTransportFor(widget.apiClient, token),
+            );
+          },
+        ),
+        Provider<ProductApi>(
+          create: (context) => ProductApi(
+            productTransportFor(
               widget.apiClient,
               () => context.read<AuthState>().token,
             ),
@@ -76,6 +91,23 @@ class _HefMobileAppState extends State<HefMobileApp> {
           AppRoutes.ingredientForm: (context) => IngredientFormPage(
             ingredient:
                 ModalRoute.of(context)?.settings.arguments as Ingredient?,
+          ),
+          AppRoutes.productDiscover: (context) => ProductDiscoverPage(
+            openScannerOnStart:
+                ModalRoute.of(context)?.settings.arguments == true,
+          ),
+          AppRoutes.productDetail: (context) {
+            final args = ModalRoute.of(context)?.settings.arguments;
+            if (args is Product) {
+              return ProductDetailPage(
+                barcode: args.barcode,
+                initialProduct: args,
+              );
+            }
+            return ProductDetailPage(barcode: (args as String?) ?? '');
+          },
+          AppRoutes.productForm: (context) => ProductFormPage(
+            product: ModalRoute.of(context)?.settings.arguments as Product?,
           ),
         },
       ),

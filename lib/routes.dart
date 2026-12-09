@@ -13,4 +13,7 @@ class AppRoutes {
   static const recipeEdit = '/recipes/edit';
   static const ingredients = '/ingredients';
   static const ingredientForm = '/ingredients/form';
+  static const productDiscover = '/products';
+  static const productDetail = '/products/detail';
+  static const productForm = '/products/form';
 }

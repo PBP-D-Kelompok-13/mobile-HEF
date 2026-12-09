@@ -25,6 +25,20 @@ void main() {
       },
   ];
 
+  Map<String, dynamic> catalogResponse(http.Request request) {
+    if (request.url.path == '/api/v1/comparisons/') {
+      final codes = request.url.queryParametersAll['barcode']!;
+      return {
+        'results': [
+          for (final code in codes)
+            catalog.singleWhere((p) => p['barcode'] == code),
+        ],
+      };
+    }
+    expect(request.url.path, '/api/products/');
+    return {'results': catalog};
+  }
+
   Future<void> pumpPage(WidgetTester tester, MockClient client) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 2500);
@@ -54,7 +68,8 @@ void main() {
       await pumpPage(
         tester,
         MockClient(
-          (_) async => http.Response(jsonEncode({'results': catalog}), 200),
+          (request) async =>
+              http.Response(jsonEncode(catalogResponse(request)), 200),
         ),
       );
       Future<void> openPicker() async {
@@ -151,7 +166,7 @@ void main() {
                 'email': 'demo@example.test',
                 'date_of_birth': '2000-01-01',
               }
-            : {'results': catalog};
+            : catalogResponse(request);
         return http.Response(jsonEncode(response), 200);
       }),
     );

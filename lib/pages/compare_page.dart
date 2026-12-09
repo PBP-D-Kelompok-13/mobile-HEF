@@ -2,6 +2,8 @@ import 'package:hef_mobile/widgets/comparison_dialog.dart';
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:hef_mobile/models/compare_product.dart';
 import 'package:hef_mobile/pages/saved_comparisons_page.dart';
 import 'package:hef_mobile/services/api_client.dart';
@@ -42,6 +44,45 @@ class _ComparePageState extends State<ComparePage> {
   bool _saving = false;
   List<CompareProduct> get _products =>
       _slots.whereType<CompareProduct>().toList();
+
+  bool _comparing = false;
+
+  Future<void> _compare() async {
+    if (_comparing) return;
+    final selection = List.of(_slots);
+    final barcodes = _products.map((product) => product.barcode).toList();
+    setState(() => _comparing = true);
+    try {
+      final products = await context.read<ApiClient>().compareProducts(
+        barcodes,
+      );
+      if (!mounted || !listEquals(selection, _slots)) return;
+      if (!listEquals(products.map((p) => p.barcode).toList(), barcodes)) {
+        throw const FormatException('Unexpected comparison products.');
+      }
+      final refreshed = products.iterator;
+      setState(() {
+        for (var i = 0; i < _slots.length; i++) {
+          if (_slots[i] != null && refreshed.moveNext()) {
+            _slots[i] = refreshed.current;
+          }
+        }
+        _showScores = true;
+      });
+    } catch (_) {
+      if (mounted && listEquals(selection, _slots)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not compare these products. Please try again.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _comparing = false);
+    }
+  }
 
   Future<void> _pick(int slot) async {
     final selected = _products.map((p) => p.barcode).toSet();
@@ -225,9 +266,7 @@ class _ComparePageState extends State<ComparePage> {
               ),
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: products.length < 2
-                    ? null
-                    : () => setState(() => _showScores = true),
+                onPressed: products.length < 2 || _comparing ? null : _compare,
                 child: const Text('Compare products'),
               ),
               if (_showScores) ...[
