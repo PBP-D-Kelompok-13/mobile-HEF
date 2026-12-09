@@ -35,7 +35,12 @@ class _ProfilePantryCardState extends State<ProfilePantryCard> {
     return soonestExpiring(items, limit: widget.limit);
   }
 
-  void _retry() => setState(() => _future = _fetch());
+  void _retry() {
+    final future = _fetch();
+    setState(() {
+      _future = future;
+    });
+  }
 
   Future<void> _openInventory() async {
     await Navigator.of(context).pushNamed(AppRoutes.ingredients);
