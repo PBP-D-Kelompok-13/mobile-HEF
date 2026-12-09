@@ -5,7 +5,6 @@ HEF Mobile (Healthy Eco Foody) adalah mobile app yang membantu pengguna menerapk
 
 ## 📌 Important Links
 ### - [Link Figma](https://www.figma.com/design/5cLDNeCMSgbMMEc6GVnsEz/HEF-Website?node-id=2713-433&p=f&t=ccQk9Ig9LQViyupo-0)
-### - [Link APK]
 
 ## 📋 Daftar Anggota Kelompok dan Pembagian Modul
 | Nama | NPM | Modul |

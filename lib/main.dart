@@ -96,6 +96,8 @@ class _HefMobileAppState extends State<HefMobileApp> {
             openScannerOnStart:
                 ModalRoute.of(context)?.settings.arguments == true,
           ),
+          AppRoutes.productShelf: (_) =>
+              const ProductDiscoverPage(shelfOnly: true),
           AppRoutes.productDetail: (context) {
             final args = ModalRoute.of(context)?.settings.arguments;
             if (args is Product) {

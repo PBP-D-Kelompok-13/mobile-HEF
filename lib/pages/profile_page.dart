@@ -6,6 +6,7 @@ import 'package:hef_mobile/services/auth_state.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/theme/hef_accent_colors.dart';
 import 'package:hef_mobile/widgets/profile_pantry_card.dart';
+import 'package:hef_mobile/widgets/profile_product_shelf_card.dart';
 import 'package:hef_mobile/widgets/profile_saved_recipes_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -354,11 +355,7 @@ class _ProfilePageState extends State<ProfilePage> {
               Navigator.of(context).pushNamed(AppRoutes.changePassword),
         ),
         const SizedBox(height: 16),
-        _ProfileSectionCard(
-          title: 'Product Search History',
-          backgroundColor: accents.green,
-          contentHeight: 168,
-        ),
+        ProfileProductShelfCard(backgroundColor: accents.green),
         const SizedBox(height: 16),
         ProfilePantryCard(backgroundColor: accents.yellow),
         const SizedBox(height: 16),
@@ -767,54 +764,6 @@ class _AccountDetailCard extends StatelessWidget {
               color: colors.onSurface,
               fontSize: 16,
               height: 24 / 16,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileSectionCard extends StatelessWidget {
-  const _ProfileSectionCard({
-    required this.title,
-    required this.backgroundColor,
-    required this.contentHeight,
-  });
-
-  final String title;
-  final Color backgroundColor;
-  final double contentHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: colors.onSurface,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              height: 24 / 18,
-            ),
-          ),
-          SizedBox(
-            height: contentHeight,
-            child: Center(
-              child: Text(
-                'Placeholder',
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
             ),
           ),
         ],
