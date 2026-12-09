@@ -14,10 +14,12 @@ class ProductDiscoverPage extends StatefulWidget {
     super.key,
     this.openScannerOnStart = false,
     this.onScanBarcode,
+    this.shelfOnly = false,
   });
 
   final bool openScannerOnStart;
   final Future<String?> Function(BuildContext context)? onScanBarcode;
+  final bool shelfOnly;
 
   @override
   State<ProductDiscoverPage> createState() => _ProductDiscoverPageState();
@@ -43,6 +45,7 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
   @override
   void initState() {
     super.initState();
+    _savedOnly = widget.shelfOnly;
     _load(reset: true);
     if (widget.openScannerOnStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -166,13 +169,17 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
       );
       if (!mounted) return;
       setState(() {
-        _products = _products
-            .map(
-              (item) => item.barcode == product.barcode
-                  ? item.copyWith(isSaved: result.saved)
-                  : item,
-            )
-            .toList();
+        _products = widget.shelfOnly && !result.saved
+            ? _products
+                  .where((item) => item.barcode != product.barcode)
+                  .toList()
+            : _products
+                  .map(
+                    (item) => item.barcode == product.barcode
+                        ? item.copyWith(isSaved: result.saved)
+                        : item,
+                  )
+                  .toList();
       });
       final message = result.message.isNotEmpty
           ? result.message
@@ -215,7 +222,7 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Discover Products'),
+        title: Text(widget.shelfOnly ? 'My Product Shelf' : 'Discover Products'),
         actions: [
           IconButton(
             key: const Key('discover_scan_button'),
@@ -333,7 +340,7 @@ class _ProductDiscoverPageState extends State<ProductDiscoverPage> {
                     _load(reset: true);
                   },
                 ),
-                if (isLoggedIn)
+                if (isLoggedIn && !widget.shelfOnly)
                   FilterChip(
                     label: const Text('Saved'),
                     selected: _savedOnly,
