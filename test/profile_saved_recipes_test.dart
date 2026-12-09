@@ -7,6 +7,8 @@ import 'package:hef_mobile/pages/recipe_discover_page.dart';
 import 'package:hef_mobile/routes.dart';
 import 'package:hef_mobile/services/api_client.dart';
 import 'package:hef_mobile/services/auth_state.dart';
+import 'package:hef_mobile/services/ingredient_api.dart';
+import 'package:hef_mobile/widgets/profile_saved_recipes_card.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +66,14 @@ void main() {
           providers: [
             Provider<ApiClient>.value(value: api),
             ChangeNotifierProvider<AuthState>.value(value: auth),
+            // The pantry card on the profile page gets an empty pantry from
+            // a stub, so it never reaches the recipe-focused MockClient above.
+            Provider<IngredientApi>.value(
+              value: IngredientApi(
+                (String method, String path, {Object? body}) async =>
+                    <dynamic>[],
+              ),
+            ),
           ],
           child: MaterialApp(
             theme: lightTheme,
@@ -76,13 +86,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Your Pantry'), findsOneWidget);
       expect(find.text('Saved Recipes'), findsOneWidget);
       expect(find.text('Latest Spoonacular recipe'), findsOneWidget);
       expect(find.text('Date added'), findsOneWidget);
       expect(find.text('Dec 5, 2026'), findsOneWidget);
 
+      // The profile now has several "View all →" links (pantry, saved
+      // recipes); target the one inside the saved recipes card.
       final viewAll = find
-          .widgetWithText(TextButton, 'View all →')
+          .descendant(
+            of: find.byType(ProfileSavedRecipesCard),
+            matching: find.widgetWithText(TextButton, 'View all →'),
+          )
           .hitTestable();
       await tester.scrollUntilVisible(viewAll, 200);
       await tester.tap(viewAll);
