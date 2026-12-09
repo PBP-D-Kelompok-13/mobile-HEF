@@ -43,12 +43,13 @@ class _HefMobileAppState extends State<HefMobileApp> {
           create: (_) => AuthState(widget.apiClient),
         ),
         Provider<IngredientApi>(
-          create: (context) => IngredientApi(
-            ingredientTransportFor(
-              widget.apiClient,
-              () => context.read<AuthState>().token,
-            ),
-          ),
+          create: (context) {
+            String? token() => context.read<AuthState>().token;
+            return IngredientApi(
+              ingredientTransportFor(widget.apiClient, token),
+              upload: ingredientUploadTransportFor(widget.apiClient, token),
+            );
+          },
         ),
       ],
       child: MaterialApp(

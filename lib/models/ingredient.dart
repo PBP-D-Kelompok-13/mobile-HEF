@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
+/// Mirrors the Django `Ingredient` model of the website version.
 class IngredientCategories {
   const IngredientCategories._();
 
+  /// Same values as `Ingredient.CATEGORY_CHOICES` in Django.
   static const List<String> all = [
     'Vegetables',
     'Fruits',
@@ -30,14 +34,15 @@ const List<String> _monthNames = [
 
 String _two(int value) => value.toString().padLeft(2, '0');
 
+/// DD/MM/YYYY, as shown in the forms.
 String formatDisplayDate(DateTime date) =>
     '${_two(date.day)}/${_two(date.month)}/${date.year}';
 
-/// YYYY-MM-DD
+/// YYYY-MM-DD, as Django's DateField expects.
 String formatApiDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${_two(date.month)}-${_two(date.day)}';
 
-/// Parses `YYYY-MM-DD` into a local date.
+/// Parses `YYYY-MM-DD` (a trailing time part is ignored) into a local date.
 DateTime parseApiDate(String value) {
   final parts = value.split('T').first.split('-');
   if (parts.length != 3) {
@@ -82,8 +87,10 @@ class Ingredient {
   final String? imageUrl;
   final DateTime? createdAt;
 
+  /// Quantity text for the UI; "-" when empty.
   String get displayQuantity => quantity.trim().isEmpty ? '-' : quantity;
 
+  /// Same as Django's `days_until_expiry` (negative when already expired).
   int daysUntilExpiry({DateTime? today}) {
     final now = today ?? DateTime.now();
     final from = DateTime.utc(now.year, now.month, now.day);
@@ -95,6 +102,7 @@ class Ingredient {
     return to.difference(from).inDays;
   }
 
+  /// Label for the expiry chip, e.g. "Expires: in 5 days".
   String expiryLabel({DateTime? today}) {
     final days = daysUntilExpiry(today: today);
     if (days < -1) return 'Expired: ${-days} days ago';
@@ -109,12 +117,48 @@ class Ingredient {
   bool isExpired({DateTime? today}) => daysUntilExpiry(today: today) < 0;
 }
 
+/// An image chosen by the user, ready to upload.
+class IngredientPhoto {
+  const IngredientPhoto({
+    required this.bytes,
+    required this.fileName,
+    required this.subtype,
+  });
+
+  final Uint8List bytes;
+  final String fileName;
+
+  /// MIME subtype, e.g. "jpeg" or "png" (sent as `image/<subtype>`).
+  final String subtype;
+
+  /// Works out the MIME subtype from a MIME type or, failing that, the file
+  /// extension. Defaults to "jpeg".
+  static String subtypeFor(String fileName, [String? mimeType]) {
+    String normalize(String value) {
+      final lower = value.toLowerCase();
+      return lower == 'jpg' ? 'jpeg' : lower;
+    }
+
+    if (mimeType != null && mimeType.startsWith('image/')) {
+      return normalize(mimeType.substring('image/'.length));
+    }
+    final dot = fileName.lastIndexOf('.');
+    if (dot != -1 && dot < fileName.length - 1) {
+      return normalize(fileName.substring(dot + 1));
+    }
+    return 'jpeg';
+  }
+}
+
+/// Writable fields, sent on create and update.
 class IngredientInput {
   const IngredientInput({
     required this.name,
     required this.category,
     required this.quantity,
     required this.expirationDate,
+    this.photo,
+    this.removePhoto = false,
   });
 
   final String name;
@@ -122,10 +166,22 @@ class IngredientInput {
   final String quantity;
   final DateTime expirationDate;
 
-  Map<String, dynamic> toJson() => {
+  /// New image to upload. When set, the request is sent as multipart.
+  final IngredientPhoto? photo;
+
+  /// Clear the existing image (ignored when [photo] is set).
+  final bool removePhoto;
+
+  Map<String, String> toFields() => {
     'name': name,
     'category': category,
     'quantity': quantity,
     'expiration_date': formatApiDate(expirationDate),
+  };
+
+  /// JSON body for requests without a new photo.
+  Map<String, dynamic> toJson() => {
+    ...toFields(),
+    if (photo == null && removePhoto) 'image': null,
   };
 }
